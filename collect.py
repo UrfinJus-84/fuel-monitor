@@ -3,7 +3,7 @@
 """Сборщик снимков доступности топлива в Екатеринбурге (gdebenz.ru).
 Каждый запуск добавляет один снимок в history.json."""
 
-import json, os, sys, urllib.request
+import json, os, re, sys, urllib.request
 from datetime import datetime, timezone, timedelta
 
 BASE = "https://gdebenz.ru"
@@ -59,6 +59,14 @@ CITIES = [
                        "Советский район", "Центральный район"],
      "district_cache": "station_districts_novosibirsk.json",
      "micro_special": set(), "micro_special_dist": None, "micro2dist": {}},
+    {"key": "novokuznetsk", "name": "Новокузнецк", "tz": 7,
+     "bbox": (53.60, 86.85, 53.95, 87.40), "lat": 53.7557, "lon": 87.1094,
+     "districts": True, "history": "history_novokuznetsk.json",
+     "district_list": ["Заводской район", "Кузнецкий район", "Куйбышевский район",
+                       "Новоильинский район", "Орджоникидзевский район", "Центральный район"],
+     "district_cache": "station_districts_novokuznetsk.json",
+     "district_aliases": {"Заводский район": "Заводской район"},
+     "micro_special": set(), "micro_special_dist": None, "micro2dist": {}},
 ]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -72,6 +80,8 @@ def _bdc_district(lat, lon, cfg):
     req = urllib.request.Request(url, headers={"User-Agent": "fuel-monitor/1.0"})
     d = json.load(urllib.request.urlopen(req, timeout=30))
     loc = d.get("locality") or ""
+    loc = re.sub(r"\s*\([^)]*\)\s*$", "", loc)          # «Кузнецкий район (Новокузнецк)» → «Кузнецкий район»
+    loc = cfg.get("district_aliases", {}).get(loc, loc)  # вариант написания BDC → официальное название
     if loc in cfg["district_list"]:
         return loc
     if (d.get("city") or "") not in (cfg["name"], f"город {cfg['name']}"):

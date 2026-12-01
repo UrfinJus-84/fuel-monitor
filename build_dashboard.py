@@ -10,9 +10,6 @@ from datetime import datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(HERE, "public")
 
-# Кнопка ручного сбора отключена (пустая ссылка = кнопка скрыта)
-ACTIONS_URL = ""
-
 CITIES = [
     {"key": "ekb", "name": "Екатеринбург", "history": "history.json", "out": "index.html",
      "tz_lbl": "ЕКБ", "tz_off": 300, "pause": (1, 6), "pause_txt": "01:00–06:00 (МСК+2)"},
@@ -20,6 +17,8 @@ CITIES = [
      "tz_lbl": "ЕКБ", "tz_off": 300, "pause": (1, 6), "pause_txt": "01:00–06:00 (МСК+2)"},
     {"key": "novosibirsk", "name": "Новосибирск", "history": "history_novosibirsk.json", "out": "novosibirsk.html",
      "tz_lbl": "НСК", "tz_off": 420, "pause": (3, 8), "pause_txt": "03:00–08:00 (МСК+4)"},
+    {"key": "novokuznetsk", "name": "Новокузнецк", "history": "history_novokuznetsk.json", "out": "novokuznetsk.html",
+     "tz_lbl": "НВК", "tz_off": 420, "pause": (3, 8), "pause_txt": "03:00–08:00 (МСК+4)"},
 ]
 
 FUEL_NAMES = {"92": "АИ-92", "95": "АИ-95", "98": "АИ-98", "100": "АИ-100", "ДТ": "Дизель"}
