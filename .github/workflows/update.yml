@@ -1,8 +1,8 @@
 name: Обновление топливного монитора
 
 on:
-  workflow_dispatch:
- 
+  workflow_dispatch:  # ручной запуск из вкладки Actions + внешний триггер (Apps Script)
+
 permissions:
   contents: write   # сохранение history.json обратно в репозиторий
   pages: write      # публикация сайта
@@ -30,14 +30,14 @@ jobs:
       - name: Сбор свежего снимка с gdebenz.ru
         run: python3 collect.py
 
-      - name: Сборка страницы дашборда
+      - name: Сборка страниц дашборда
         run: python3 build_dashboard.py
 
       - name: Сохранение данных в репозиторий
         run: |
           git config user.name "fuel-monitor-bot"
           git config user.email "fuel-monitor-bot@users.noreply.github.com"
-          git add history.json history_krasnoufimsk.json history_novosibirsk.json station_districts.json station_districts_novosibirsk.json
+          git add history*.json station_districts*.json
           git diff --cached --quiet || git commit -m "Снимок $(date -u +'%Y-%m-%d %H:%M UTC')"
           git push
 
