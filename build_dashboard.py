@@ -10,11 +10,8 @@ from datetime import datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(HERE, "public")
 
-# Кнопка «собрать свежие данные» на сайте ведёт на ручной запуск обновления.
-# После создания репозитория впишите сюда ссылку:
-#   https://github.com/<ваш-логин>/<репозиторий>/actions/workflows/update.yml
-# Пока пусто — кнопка скрыта.
-ACTIONS_URL = "https://github.com/UrfinJus-84/fuel-monitor/actions/workflows/update.yml"
+# Кнопка ручного сбора отключена (пустая ссылка = кнопка скрыта)
+ACTIONS_URL = ""
 
 CITIES = [
     {"key": "ekb", "name": "Екатеринбург", "history": "history.json", "out": "index.html",
@@ -89,12 +86,6 @@ def build(cfg, tpl):
     comp, comp_cls = level(last["composite_fuel_index"])
     st_idx, st_cls = level(last["station_index"])
 
-    if ACTIONS_URL:
-        actions_btn = (f'<a class="citybtn" href="{ACTIONS_URL}" target="_blank" rel="noopener" '
-                       f'style="border-color:var(--accent);color:var(--accent)">собрать свежие данные</a>')
-    else:
-        actions_btn = ""
-
     html = (tpl
             .replace("__DATA_JSON__", data_js)
             .replace("__TICKER__", ticker)
@@ -105,7 +96,7 @@ def build(cfg, tpl):
             .replace("__PAUSE_S__", str(cfg["pause"][0]))
             .replace("__PAUSE_E__", str(cfg["pause"][1]))
             .replace("__PAUSE_TXT__", cfg["pause_txt"])
-            .replace("__ACTIONS_BTN__", actions_btn)
+            .replace("__ACTIONS_BTN__", "")
             .replace("__COMP__", str(last["composite_fuel_index"]))
             .replace("__COMP_LEVEL__", comp)
             .replace("__COMP_CLS__", comp_cls)

@@ -331,8 +331,8 @@ footer p+p{margin-top:6px}
   <div class="hdr-meta">
     <div class="cell"><div class="label">Снимок</div><div class="v">__SNAP_TS__</div></div>
     <div class="cell"><div class="label">Точек истории</div><div class="v" id="hcount">__SNAP_COUNT__</div></div>
-    <div class="cell"><div class="label">Периодичность</div><div class="v">каждый час в :00</div><div class="v" id="nextupd" style="font-size:10px;color:var(--accent);font-weight:400;margin-top:3px">…</div><div class="v" style="font-size:10px;color:var(--text2);font-weight:400;margin-top:2px">ночная пауза __PAUSE_TXT__</div></div>
-    <div class="cell"><div class="label">Вручную</div><div class="v" style="display:flex;gap:6px;flex-wrap:wrap"><button class="citybtn" type="button" onclick="location.reload()" style="cursor:pointer">обновить стр.</button>__ACTIONS_BTN__</div></div>
+    <div class="cell"><div class="label">Периодичность</div><div class="v">каждые 10 минут</div><div class="v" id="nextupd" style="font-size:10px;color:var(--accent);font-weight:400;margin-top:3px">…</div></div>
+    <div class="cell"><div class="label">Вручную</div><div class="v" style="display:flex;gap:6px;flex-wrap:wrap"><button class="citybtn" type="button" onclick="location.reload()" style="cursor:pointer">обновить стр.</button></div></div>
   </div>
 </header>
 
@@ -485,7 +485,7 @@ function deltaHTML(cur, prv){
   document.getElementById('mc-date').textContent = 'снимок ' + fmtT(last.ts) + ' __TZ_LBL__';
 })();
 
-/* следующее плановое обновление: каждый час в :00, ночная пауза __PAUSE_TXT__ */
+/* следующее плановое обновление: каждые 10 минут */
 (() => {
   const el = document.getElementById('nextupd');
   if (!el) return;
@@ -493,14 +493,13 @@ function deltaHTML(cur, prv){
     const now = new Date();
     const loc = new Date(now.getTime() + (__TZ_OFF__ + now.getTimezoneOffset())*60000);
     const nx = new Date(loc);
-    nx.setMinutes(0,0,0);
-    nx.setHours(loc.getHours()+1);
-    while (nx.getHours() >= __PAUSE_S__ && nx.getHours() < __PAUSE_E__) nx.setHours(nx.getHours()+1);
+    nx.setSeconds(0,0);
+    nx.setMinutes(Math.floor(loc.getMinutes()/10)*10 + 10);
     const tmr = new Date(loc); tmr.setDate(loc.getDate()+1);
-    const hh = String(nx.getHours()).padStart(2,'0');
-    const when = nx.getDate() === loc.getDate() ? `сегодня в ${hh}:00`
-      : nx.getDate() === tmr.getDate() ? `завтра в ${hh}:00`
-      : `${String(nx.getDate()).padStart(2,'0')}.${String(nx.getMonth()+1).padStart(2,'0')} в ${hh}:00`;
+    const hh = String(nx.getHours()).padStart(2,'0'), mm = String(nx.getMinutes()).padStart(2,'0');
+    const when = nx.getDate() === loc.getDate() ? `сегодня в ${hh}:${mm}`
+      : nx.getDate() === tmr.getDate() ? `завтра в ${hh}:${mm}`
+      : `${String(nx.getDate()).padStart(2,'0')}.${String(nx.getMonth()+1).padStart(2,'0')} в ${hh}:${mm}`;
     el.textContent = 'след. снимок: ' + when + ' __TZ_LBL__';
   };
   calc();
