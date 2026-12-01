@@ -14,7 +14,7 @@ OUT_DIR = os.path.join(HERE, "public")
 # После создания репозитория впишите сюда ссылку:
 #   https://github.com/<ваш-логин>/<репозиторий>/actions/workflows/update.yml
 # Пока пусто — кнопка скрыта.
-ACTIONS_URL = ""
+ACTIONS_URL = "https://github.com/UrfinJus-84/fuel-monitor/actions/workflows/update.yml"
 
 CITIES = [
     {"key": "ekb", "name": "Екатеринбург", "history": "history.json", "out": "index.html",
