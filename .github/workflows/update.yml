@@ -1,0 +1,54 @@
+name: Обновление топливного монитора
+
+on:
+  schedule:
+    # 06:07–22:07 по Екатеринбургу (UTC+5) = 01:07–17:07 UTC, каждые 2 часа
+    - cron: "7 1,3,5,7,9,11,13,15,17 * * *"
+  workflow_dispatch:  # ручной запуск из вкладки Actions
+
+permissions:
+  contents: write   # сохранение history.json обратно в репозиторий
+  pages: write      # публикация сайта
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Загрузка репозитория
+        uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Сбор свежего снимка с gdebenz.ru
+        run: python3 collect.py
+
+      - name: Сборка страницы дашборда
+        run: python3 build_dashboard.py
+
+      - name: Сохранение данных в репозиторий
+        run: |
+          git config user.name "fuel-monitor-bot"
+          git config user.email "fuel-monitor-bot@users.noreply.github.com"
+          git add history.json history_krasnoufimsk.json history_novosibirsk.json station_districts.json station_districts_novosibirsk.json
+          git diff --cached --quiet || git commit -m "Снимок $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push
+
+      - name: Упаковка сайта
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Публикация на GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
