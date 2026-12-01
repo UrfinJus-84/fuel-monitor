@@ -494,7 +494,7 @@ function deltaHTML(cur, prv){
     const loc = new Date(now.getTime() + (__TZ_OFF__ + now.getTimezoneOffset())*60000);
     const nx = new Date(loc);
     nx.setSeconds(0,0);
-    nx.setMinutes(Math.floor(loc.getMinutes()/10)*10 + 10);
+    nx.setMinutes(Math.floor(loc.getMinutes()/30)*30 + 30);
     const tmr = new Date(loc); tmr.setDate(loc.getDate()+1);
     const hh = String(nx.getHours()).padStart(2,'0'), mm = String(nx.getMinutes()).padStart(2,'0');
     const when = nx.getDate() === loc.getDate() ? `сегодня в ${hh}:${mm}`
