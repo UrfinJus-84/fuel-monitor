@@ -49,6 +49,9 @@ jobs:
         with:
           path: public
 
+      # Pages публикует строго по одной версии; если очередь занята —
+      # не считаем запуск провалом: данные сохранены, сайт обновит следующий запуск
       - name: Публикация на GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
