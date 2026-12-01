@@ -1,11 +1,8 @@
 name: Обновление топливного монитора
 
 on:
-  schedule:
-    # 06:07–22:07 по Екатеринбургу (UTC+5) = 01:07–17:07 UTC, каждые 2 часа
-    - cron: "*/30 * * * *"
-  workflow_dispatch:  # ручной запуск из вкладки Actions
-
+  workflow_dispatch:
+ 
 permissions:
   contents: write   # сохранение history.json обратно в репозиторий
   pages: write      # публикация сайта
