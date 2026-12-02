@@ -103,6 +103,12 @@ header{
 .citybtn{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--text2);border:1px solid var(--border);border-radius:999px;padding:3px 10px;transition:.15s}
 .citybtn:hover{color:var(--accent);border-color:var(--accent)}
 .citybtn.on{color:var(--accent);border-color:var(--accent);background:color-mix(in oklch, var(--accent) 12%, transparent);cursor:default}
+/* крупная акцентная кнопка геолокации */
+.geobtn{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--panel);background:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:9px 22px;cursor:pointer;transition:filter .15s ease}
+.geobtn:hover{filter:brightness(1.12)}
+.geobtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* кнопка обновления, если данные старше часа */
+#reloadbtn.stale{color:var(--crit);border-color:var(--crit);font-weight:700;animation:pulse 1.5s ease-in-out infinite}
 .live{
   display:flex;align-items:center;gap:8px;padding:5px 12px;border:1px solid var(--border);
   font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--text2);
@@ -119,14 +125,7 @@ header{
 .hdr-meta .cell{text-align:right}
 .hdr-meta .v{font-family:var(--mono);font-size:13px;font-weight:600}
 
-/* ── ticker ── */
-.ticker{border-bottom:1px solid var(--border);background:var(--panel);overflow:hidden;white-space:nowrap}
-.ticker-track{display:inline-block;padding:7px 0;animation:tick 48s linear infinite;will-change:transform}
-.ticker:hover .ticker-track{animation-play-state:paused}
-@keyframes tick{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
-.ticker span{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--warn);padding-right:48px}
-.ticker span.info{color:var(--text2)}
-
+/* ── основная сетка ── */
 main{max-width:1440px;margin:0 auto;padding:20px;display:grid;gap:16px}
 main>*{min-width:0}
 section{border:1px solid var(--border);background:var(--panel)}
@@ -291,7 +290,7 @@ section{border:1px solid var(--border);background:var(--panel)}
 .gnet{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.04em}
 .gaddr{font-family:var(--mono);font-size:11px;color:var(--text2)}
 .gfl{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:260px}
-.ggo{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:4px 12px;flex:none;white-space:nowrap}
+.ggo{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:999px;padding:4px 12px;flex:none;white-space:nowrap;cursor:pointer}
 .ggo:hover{background:color-mix(in oklch, var(--accent) 12%, transparent)}
 .geo-foot{padding:8px 16px;border-top:1px solid var(--border);font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)}
 @media (max-width:720px){
@@ -300,6 +299,16 @@ section{border:1px solid var(--border);background:var(--panel)}
   .gfl{max-width:none;justify-content:flex-start}
   .gst{flex-wrap:wrap}
 }
+
+/* ── сворачиваемый блок графика ── */
+.chartdet summary{list-style:none;cursor:pointer;user-select:none}
+.chartdet summary::-webkit-details-marker{display:none}
+.chartdet summary::marker{content:""}
+.chart-sum:hover{background:var(--panel2)}
+.chartdet[open] .chart-sum{border-bottom:1px solid var(--border)}
+.chart-hint{color:var(--accent)}
+.chartdet[open] .chart-hint-open{display:none}
+.chartdet:not([open]) .chart-hint-close{display:none}
 
 /* ── footer ── */
 footer{padding:18px 20px;border:1px solid var(--border);background:var(--panel);color:var(--text2);font-size:13px;line-height:1.7}
@@ -354,7 +363,7 @@ footer p+p{margin-top:6px}
 }
 @media (max-width:460px){ .fuels{grid-template-columns:1fr} }
 @media (prefers-reduced-motion:reduce){
-  .radar .sweep,.dot,.pill::before,.ticker-track{animation:none}
+  .radar .sweep,.dot,.pill::before,#reloadbtn.stale{animation:none}
   *{transition:none}
 }
 </style>
@@ -387,12 +396,10 @@ footer p+p{margin-top:6px}
     <div class="cell"><div class="label">Снимок</div><div class="v">__SNAP_TS__</div></div>
     <div class="cell"><div class="label">Точек истории</div><div class="v" id="hcount">__SNAP_COUNT__</div></div>
     <div class="cell"><div class="label">Периодичность</div><div class="v">каждые 30 минут</div><div class="v" id="nextupd" style="font-size:10px;color:var(--accent);font-weight:400;margin-top:3px">…</div></div>
-    <div class="cell"><div class="label">Геолокация</div><div class="v" style="display:flex;gap:6px;flex-wrap:wrap"><button class="citybtn" id="geobtn" type="button" style="cursor:pointer">заправиться ▸</button></div></div>
-    <div class="cell"><div class="label">Вручную</div><div class="v" style="display:flex;gap:6px;flex-wrap:wrap"><button class="citybtn" type="button" onclick="location.reload()" style="cursor:pointer">обновить стр.</button></div></div>
+    <div class="cell"><div class="label">Геолокация</div><div class="v" style="display:flex;gap:6px;flex-wrap:wrap"><button class="geobtn" id="geobtn" type="button">Заправиться ▸</button></div></div>
+    <div class="cell"><div class="label">Вручную</div><div class="v" style="display:flex;gap:6px;flex-wrap:wrap"><button class="citybtn" id="reloadbtn" type="button" onclick="location.reload()" style="cursor:pointer">обновить стр.</button></div></div>
   </div>
 </header>
-
-<div class="ticker" aria-label="Сводка алертов"><div class="ticker-track" id="ticker"><span>__TICKER__</span></div></div>
 
 <main>
   <section aria-label="Сводные индексы">
@@ -430,28 +437,34 @@ footer p+p{margin-top:6px}
   </section>
 
   <section aria-label="Динамика индексов">
-    <div class="sec-head">
-      <span class="label">Динамика индексов во времени</span>
-      <div class="legend" id="legend"></div>
-      <label class="range-wrap label" for="range">Срез
-        <select class="range" id="range">
-          <option value="1">1 день</option>
-          <option value="3">3 дня</option>
-          <option value="7">7 дней (неделя)</option>
-          <option value="14">14 дней</option>
-          <option value="30">1 месяц</option>
-          <option value="90">3 месяца</option>
-          <option value="180">6 месяцев</option>
-          <option value="365">12 месяцев</option>
-          <option value="0">весь период</option>
-        </select>
-      </label>
-    </div>
-    <div class="chart-wrap">
-      <svg id="mainchart" viewBox="0 0 960 340" role="img" aria-label="График динамики индексов доступности"></svg>
-      <div class="tip" id="tip"></div>
-    </div>
-    <div class="chart-note" id="chart-note"></div>
+    <details class="chartdet" id="chartdet">
+      <summary class="sec-head chart-sum">
+        <span class="label">Динамика индексов во времени</span>
+        <span class="label chart-hint chart-hint-open">развернуть ▸</span>
+        <span class="label chart-hint chart-hint-close">свернуть ▾</span>
+      </summary>
+      <div class="sec-head">
+        <div class="legend" id="legend"></div>
+        <label class="range-wrap label" for="range">Срез
+          <select class="range" id="range">
+            <option value="1">1 день</option>
+            <option value="3">3 дня</option>
+            <option value="7">7 дней (неделя)</option>
+            <option value="14">14 дней</option>
+            <option value="30">1 месяц</option>
+            <option value="90">3 месяца</option>
+            <option value="180">6 месяцев</option>
+            <option value="365">12 месяцев</option>
+            <option value="0">весь период</option>
+          </select>
+        </label>
+      </div>
+      <div class="chart-wrap">
+        <svg id="mainchart" viewBox="0 0 960 340" role="img" aria-label="График динамики индексов доступности"></svg>
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="chart-note" id="chart-note"></div>
+    </details>
   </section>
 
   <section aria-label="Разрезы по сетям и районам">
@@ -493,7 +506,7 @@ footer p+p{margin-top:6px}
       </div>
     </div>
     <div class="geo-list" id="geolist"></div>
-    <div class="geo-foot">только АЗС со статусом «есть топливо» · «маршрут» открывает Яндекс Карты с построением пути от вашей точки</div>
+    <div class="geo-foot">только АЗС со статусом «есть топливо» и отметками по маркам · «навигатор» открывает Яндекс Навигатор с маршрутом от вашей точки (если приложения нет — Яндекс Карты в браузере)</div>
   </div>
 </div>
 <script>
@@ -583,6 +596,13 @@ function deltaHTML(cur, prv){
       : nx.getDate() === tmr.getDate() ? `завтра в ${hh}:${mm}`
       : `${String(nx.getDate()).padStart(2,'0')}.${String(nx.getMonth()+1).padStart(2,'0')} в ${hh}:${mm}`;
     el.textContent = 'след. снимок: ' + when + ' __TZ_LBL__';
+    /* подсветка «обновить стр.», если снимку больше часа */
+    const rb = document.getElementById('reloadbtn');
+    if (rb){
+      const stale = now - Date.parse(last.ts) > 3600e3;
+      rb.classList.toggle('stale', stale);
+      rb.title = stale ? 'Данные старше часа — обновите страницу' : '';
+    }
   };
   calc();
   setInterval(calc, 30000);
@@ -823,6 +843,14 @@ let solo = null;
   });
 })();
 
+/* блок графика: по умолчанию свёрнут, выбор пользователя запоминается */
+(() => {
+  const cd = document.getElementById('chartdet');
+  if (!cd) return;
+  try{ if (localStorage.getItem('fm-chart-open') === '1') cd.open = true; }catch(e){}
+  cd.addEventListener('toggle', ()=>{ try{ localStorage.setItem('fm-chart-open', cd.open ? '1' : '0'); }catch(e){} });
+})();
+
 /* адреса АЗС — общий хелпер для обеих вкладок (сеть→район→адреса и район→сеть→адреса) */
 const ST_LIST = last.stations || [];
 const ST_ORD = {yes:0, queue:1, limit:2, low:3, no:4};
@@ -874,7 +902,8 @@ function addrRows(list){
     const h = Math.sin(dLa/2)**2 + Math.cos(a*t)*Math.cos(c*t)*Math.sin(dLo/2)**2;
     return 2*R*Math.asin(Math.sqrt(h)); };
   const fmtD = m => m < 1000 ? (Math.round(m/50)*50 || 50)+' м' : (m/1000).toFixed(1).replace('.',',')+' км';
-  const yesStations = () => ST_LIST.filter(s => s.status === 'yes' && s.pos);
+  /* в рекомендации — только АЗС со статусом «есть» и с информацией по маркам */
+  const yesStations = () => ST_LIST.filter(s => s.status === 'yes' && s.pos && (s.fuels.length || (s.catalog||[]).length));
   const rowHTML = (st, dist) => {
     const eff = st.fuels.length ? st.fuels : (st.catalog||[]);
     const chips = FO.map(f=>{
@@ -883,8 +912,27 @@ function addrRows(list){
       return '';
     }).join('');
     const dHtml = dist == null ? '<span class="gdist none">—</span>' : `<span class="gdist">${fmtD(dist)}</span>`;
-    return `<div class="gst">${dHtml}<span class="gmain"><span class="gnet">${st.net}</span><span class="gaddr">${st.addr}</span></span><span class="gfl">${chips}</span><a class="ggo" href="https://yandex.ru/maps/?rtext=~${st.pos[0]},${st.pos[1]}&rtt=auto" target="_blank" rel="noopener">Маршрут&nbsp;→</a></div>`;
+    return `<div class="gst">${dHtml}<span class="gmain"><span class="gnet">${st.net}</span><span class="gaddr">${st.addr}</span></span><span class="gfl">${chips}</span><button class="ggo" type="button" data-lat="${st.pos[0]}" data-lon="${st.pos[1]}">Навигатор&nbsp;→</button></div>`;
   };
+  /* открываем Яндекс Навигатор (офиц. URL-схема build_route_on_map);
+     если приложения нет — через ~1,2 с открываем веб-версию Яндекс Карт с тем же маршрутом */
+  const naviGo = (lat, lon) => {
+    const app = `yandexnavi://build_route_on_map?lat_to=${lat}&lon_to=${lon}`;
+    const web = `https://yandex.ru/maps/?rtext=~${lat},${lon}&rtt=auto`;
+    let left = false;
+    const onVis = () => { left = true; };
+    document.addEventListener('visibilitychange', onVis, {once: true});
+    const t0 = Date.now();
+    setTimeout(() => {
+      document.removeEventListener('visibilitychange', onVis);
+      if (!left && document.visibilityState === 'visible' && Date.now() - t0 < 3000) window.open(web, '_blank');
+    }, 1200);
+    window.location.href = app;
+  };
+  listEl.addEventListener('click', e => {
+    const b = e.target.closest('.ggo');
+    if (b) naviGo(b.dataset.lat, b.dataset.lon);
+  });
   const render = (lat, lon) => {
     if (ST_LIST.length && !ST_LIST.some(s => s.pos)){
       sub.textContent = 'координаты АЗС появятся после ближайшего автообновления данных';
