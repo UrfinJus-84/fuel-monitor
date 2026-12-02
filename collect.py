@@ -317,6 +317,7 @@ def collect_city(cfg):
             "dist": (dist_map.get(str(s["osm_id"])) or "Пригород") if cfg["districts"] else None,
             "addr": s.get("addr") or s.get("name") or "АЗС",
             "real_addr": bool(s.get("addr")),
+            "pos": [round(float(s["lat"]), 5), round(float(s["lon"]), 5)] if s.get("lat") and s.get("lon") else None,
             "status": stt if stt in marked_statuses else "",
             "fuels": [f for f in FUELS if f in now],
             "catalog": [f for f in FUELS if f in cat],
@@ -341,6 +342,8 @@ def collect_city(cfg):
                 old["prices"][f] = pt
         if old["addr"] in ("АЗС", old["net"]) and st["addr"] not in ("АЗС", st["net"]):
             old["addr"] = st["addr"]
+        if not old.get("pos") and st.get("pos"):
+            old["pos"] = st["pos"]
     stations_out = [merged[k] for k in morder]
 
     tz = timezone(timedelta(hours=cfg.get("tz", 5)))

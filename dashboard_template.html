@@ -274,6 +274,33 @@ section{border:1px solid var(--border);background:var(--panel)}
 .d-mob-idx{display:none;font-weight:700;margin-left:auto}
 .dist .d-nm{min-width:0;hyphens:auto}
 
+/* ── окно «куда поехать за бензином» ── */
+.geo-ov{position:fixed;inset:0;z-index:70;background:oklch(0.2 0.02 260 / .45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px 12px;overflow-y:auto}
+.geo-ov[hidden]{display:none}
+.geo-win{background:var(--panel);border:1px solid var(--border);width:min(780px,100%);display:flex;flex-direction:column;max-height:86vh}
+.geo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.geo-title{font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.geo-sub{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--text2);text-transform:uppercase;margin-top:4px}
+.geo-side{display:flex;gap:6px;align-items:center;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.geo-list{overflow-y:auto;padding:6px 16px 10px}
+.gst{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed color-mix(in oklch, var(--border) 60%, transparent)}
+.gst:last-child{border-bottom:none}
+.gdist{font-family:var(--mono);font-size:12.5px;font-weight:700;min-width:66px;flex:none}
+.gdist.none{color:var(--text2);font-weight:400}
+.gmain{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.gnet{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.04em}
+.gaddr{font-family:var(--mono);font-size:11px;color:var(--text2)}
+.gfl{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:260px}
+.ggo{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:4px 12px;flex:none;white-space:nowrap}
+.ggo:hover{background:color-mix(in oklch, var(--accent) 12%, transparent)}
+.geo-foot{padding:8px 16px;border-top:1px solid var(--border);font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)}
+@media (max-width:720px){
+  .geo-ov{padding:0}
+  .geo-win{max-height:100vh;min-height:100vh;border-left:none;border-right:none}
+  .gfl{max-width:none;justify-content:flex-start}
+  .gst{flex-wrap:wrap}
+}
+
 /* ── footer ── */
 footer{padding:18px 20px;border:1px solid var(--border);background:var(--panel);color:var(--text2);font-size:13px;line-height:1.7}
 footer .label{margin-bottom:8px;display:block}
@@ -360,6 +387,7 @@ footer p+p{margin-top:6px}
     <div class="cell"><div class="label">Снимок</div><div class="v">__SNAP_TS__</div></div>
     <div class="cell"><div class="label">Точек истории</div><div class="v" id="hcount">__SNAP_COUNT__</div></div>
     <div class="cell"><div class="label">Периодичность</div><div class="v">каждые 30 минут</div><div class="v" id="nextupd" style="font-size:10px;color:var(--accent);font-weight:400;margin-top:3px">…</div></div>
+    <div class="cell"><div class="label">Геолокация</div><div class="v" style="display:flex;gap:6px;flex-wrap:wrap"><button class="citybtn" id="geobtn" type="button" style="cursor:pointer">заправиться ▸</button></div></div>
     <div class="cell"><div class="label">Вручную</div><div class="v" style="display:flex;gap:6px;flex-wrap:wrap"><button class="citybtn" type="button" onclick="location.reload()" style="cursor:pointer">обновить стр.</button></div></div>
   </div>
 </header>
@@ -451,6 +479,23 @@ footer p+p{margin-top:6px}
     <p class="mono" style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-top:10px">Сформировано: __GEN_AT__ · всего снимков: __SNAP_COUNT__</p>
   </footer>
 </main>
+
+<div class="geo-ov" id="geoov" hidden>
+  <div class="geo-win" role="dialog" aria-modal="true" aria-label="Куда поехать за бензином">
+    <div class="geo-head">
+      <div>
+        <div class="geo-title">Куда поехать за бензином</div>
+        <div class="geo-sub" id="geosub">определяем ваше местоположение…</div>
+      </div>
+      <div class="geo-side">
+        <button class="citybtn" id="georetry" type="button" style="cursor:pointer">↻ геолокация</button>
+        <button class="citybtn" id="geox" type="button" style="cursor:pointer">закрыть ✕</button>
+      </div>
+    </div>
+    <div class="geo-list" id="geolist"></div>
+    <div class="geo-foot">только АЗС со статусом «есть топливо» · «маршрут» открывает Яндекс Карты с построением пути от вашей точки</div>
+  </div>
+</div>
 <script>
 const DATA = __DATA_JSON__;
 const H = DATA.history, FN = DATA.fuelNames, FO = DATA.fuelOrder;
@@ -785,6 +830,18 @@ const ST_LBL = {yes:['есть','ok'], queue:['очередь','warn'], limit:['
 function stationsOf(net, dist){
   return ST_LIST.filter(s => s.net === net && (dist === null || s.dist === dist));
 }
+/* общий чип марки с ценой внутри: ≤3 суток — просто число, ≤30 — с датой, старше — скрываем */
+function stChip(st, f, cls, snapT){
+  const nm = FN[f].replace('АИ-','');
+  const pt = (st.prices||{})[f];
+  let ptxt = '';
+  if (pt){
+    const age = pt[1] ? snapT - Date.parse(pt[1]) : 0;
+    if (age <= 3*864e5) ptxt = `<span class="fp"> · ${pt[0].toFixed(2)}</span>`;
+    else if (age <= 30*864e5) ptxt = `<span class="fp"> · ${pt[0].toFixed(2)}<i>${pt[1].slice(8)}.${pt[1].slice(5,7)}</i></span>`;
+  }
+  return `<span class="fchip ${cls}">${nm}${ptxt}</span>`;
+}
 function addrRows(list){
   if (!list.length) return '';
   const arr = list.slice().sort((a,b)=>((ST_ORD[a.status]??5)-(ST_ORD[b.status]??5)) || a.addr.localeCompare(b.addr,'ru'));
@@ -793,31 +850,76 @@ function addrRows(list){
     const marked = !!st.status;
     /* марки из отметки; если отметка общая «есть» без перечня — считаем весь ассортимент карточки */
     const eff = st.fuels.length ? st.fuels : (st.status==='yes' ? (st.catalog||[]) : []);
-    /* цена внутри отметки: ≤3 суток — просто число, ≤30 — с датой, старше — скрываем */
-    const chip = (f, cls) => {
-      const nm = FN[f].replace('АИ-','');
-      const pt = (st.prices||{})[f];
-      let ptxt = '';
-      if (pt){
-        const age = pt[1] ? snapT - Date.parse(pt[1]) : 0;
-        if (age <= 3*864e5) ptxt = `<span class="fp"> · ${pt[0].toFixed(2)}</span>`;
-        else if (age <= 30*864e5) ptxt = `<span class="fp"> · ${pt[0].toFixed(2)}<i>${pt[1].slice(8)}.${pt[1].slice(5,7)}</i></span>`;
-      }
-      return `<span class="fchip ${cls}">${nm}${ptxt}</span>`;
-    };
     /* отметки — строго по колонкам марок: одна ячейка = одна марка (АИ-92…Дизель) */
     const cells = FO.map(f=>{
       let c = '';
       if (marked){
-        if (eff.includes(f)) c = chip(f,'yes');
-        else if ((st.catalog||[]).includes(f)) c = chip(f,'no');
-      } else if ((st.catalog||[]).includes(f)) c = chip(f,'');
+        if (eff.includes(f)) c = stChip(st, f, 'yes', snapT);
+        else if ((st.catalog||[]).includes(f)) c = stChip(st, f, 'no', snapT);
+      } else if ((st.catalog||[]).includes(f)) c = stChip(st, f, '', snapT);
       return `<span class="sfc">${c}</span>`;
     }).join('');
     const [lbl, cls] = ST_LBL[st.status] || ['нет отм.',''];
     return `<div class="stn dcols${marked?'':' un'}"><span class="saddr"><span class="sdot" style="background:${cls?`var(--${cls})`:'var(--border)'}"></span><span class="at" title="${st.addr.replace(/"/g,'')}">${st.addr}</span></span>${cells}<span class="sst ${cls}">${lbl}</span></div>`;
   }).join('');
 }
+
+/* геолокация: окно «куда поехать за бензином» — ближайшие АЗС со статусом «есть» */
+(() => {
+  const ov = document.getElementById('geoov'), listEl = document.getElementById('geolist'), sub = document.getElementById('geosub');
+  const btn = document.getElementById('geobtn');
+  if (!ov || !btn) return;
+  const snapT = Date.parse(last.ts.slice(0,10));
+  const hav = (a,b,c,d)=>{ const R=6371e3, t=Math.PI/180, dLa=(c-a)*t, dLo=(d-b)*t;
+    const h = Math.sin(dLa/2)**2 + Math.cos(a*t)*Math.cos(c*t)*Math.sin(dLo/2)**2;
+    return 2*R*Math.asin(Math.sqrt(h)); };
+  const fmtD = m => m < 1000 ? (Math.round(m/50)*50 || 50)+' м' : (m/1000).toFixed(1).replace('.',',')+' км';
+  const yesStations = () => ST_LIST.filter(s => s.status === 'yes' && s.pos);
+  const rowHTML = (st, dist) => {
+    const eff = st.fuels.length ? st.fuels : (st.catalog||[]);
+    const chips = FO.map(f=>{
+      if (eff.includes(f)) return stChip(st, f, 'yes', snapT);
+      if ((st.catalog||[]).includes(f)) return stChip(st, f, 'no', snapT);
+      return '';
+    }).join('');
+    const dHtml = dist == null ? '<span class="gdist none">—</span>' : `<span class="gdist">${fmtD(dist)}</span>`;
+    return `<div class="gst">${dHtml}<span class="gmain"><span class="gnet">${st.net}</span><span class="gaddr">${st.addr}</span></span><span class="gfl">${chips}</span><a class="ggo" href="https://yandex.ru/maps/?rtext=~${st.pos[0]},${st.pos[1]}&rtt=auto" target="_blank" rel="noopener">Маршрут&nbsp;→</a></div>`;
+  };
+  const render = (lat, lon) => {
+    if (ST_LIST.length && !ST_LIST.some(s => s.pos)){
+      sub.textContent = 'координаты АЗС появятся после ближайшего автообновления данных';
+      listEl.innerHTML = '<div class="dist-empty">Подождите следующий плановый снимок (до 30 минут) — в нём появятся координаты станций, и сортировка по расстоянию заработает</div>';
+      return;
+    }
+    let arr = yesStations();
+    if (lat != null){
+      arr = arr.map(s => ({s, d: hav(lat, lon, s.pos[0], s.pos[1])})).sort((a,b) => a.d - b.d);
+      const cap = arr.slice(0, 40);
+      sub.textContent = `АЗС со статусом «есть»: ${arr.length} · показаны ближайшие ${cap.length} · от ближней к дальней`;
+      listEl.innerHTML = cap.map(x => rowHTML(x.s, x.d)).join('') || '<div class="dist-empty">Сейчас нет АЗС со статусом «есть топливо»</div>';
+    } else {
+      arr.sort((a,b) => a.net.localeCompare(b.net,'ru') || a.addr.localeCompare(b.addr,'ru'));
+      sub.textContent = `геолокация недоступна — все АЗС со статусом «есть» (${arr.length}), по сетям`;
+      listEl.innerHTML = arr.map(s => rowHTML(s, null)).join('') || '<div class="dist-empty">Сейчас нет АЗС со статусом «есть топливо»</div>';
+    }
+  };
+  const ask = () => {
+    sub.textContent = 'определяем ваше местоположение…';
+    if (!navigator.geolocation){ render(null, null); return; }
+    navigator.geolocation.getCurrentPosition(
+      p => render(p.coords.latitude, p.coords.longitude),
+      () => render(null, null),
+      {enableHighAccuracy: false, timeout: 10000, maximumAge: 120000}
+    );
+  };
+  const open = () => { ov.hidden = false; document.body.style.overflow = 'hidden'; if (!listEl.dataset.done){ listEl.dataset.done = '1'; ask(); } };
+  const close = () => { ov.hidden = true; document.body.style.overflow = ''; };
+  btn.addEventListener('click', open);
+  document.getElementById('geox').addEventListener('click', close);
+  document.getElementById('georetry').addEventListener('click', ask);
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) close(); });
+})();
 
 /* networks accordion → районы присутствия сети → адреса */
 (() => {
