@@ -313,6 +313,7 @@ def collect_city(cfg):
             if isinstance(pd, dict) and pd.get("p") and fn in FUELS:
                 pr[fn] = [pd["p"], (pd.get("t") or "")[:10]]
         stations_out.append({
+            "oid": str(s["osm_id"]),
             "net": net_of(s),
             "dist": (dist_map.get(str(s["osm_id"])) or "Пригород") if cfg["districts"] else None,
             "addr": s.get("addr") or s.get("name") or "АЗС",
@@ -322,7 +323,39 @@ def collect_city(cfg):
             "fuels": [f for f in FUELS if f in now],
             "catalog": [f for f in FUELS if f in cat],
             "prices": pr,
+            "comments": [],
         })
+    # Последние 2 комментария водителей — для АЗС, которые попадают в окно
+    # «Заправиться» (статус «есть»/«очередь» + есть информация по маркам).
+    # Время в API — UTC, переводим в пояс города. Сбои по отдельным АЗС
+    # не роняют сборку: у такой станции просто не будет комментариев.
+    import time as _time
+    STATUS_WORD = {"yes": "есть топливо", "no": "нет топлива", "queue": "очередь",
+                   "low": "мало топлива", "limit": "лимит"}
+    tz_city = timezone(timedelta(hours=cfg.get("tz", 5)))
+    n_cmts = 0
+    for st in stations_out:
+        if st["status"] not in ("yes", "queue") or not (st["fuels"] or st["catalog"]):
+            continue
+        try:
+            cmts = get(f"{BASE}/api/comments/{st['oid']}/recent?limit=2&fp=&cvt=")
+            for c in (cmts or [])[:2]:
+                txt = (c.get("detail") or STATUS_WORD.get(c.get("status"), "") or "").strip()
+                if not txt:
+                    continue
+                raw = (c.get("created_at") or "")[:16]
+                try:
+                    dt = datetime.strptime(raw, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).astimezone(tz_city)
+                    lbl = dt.strftime("%d.%m %H:%M")
+                except ValueError:
+                    lbl = ""
+                st["comments"].append({"d": txt[:140], "t": lbl, "_u": raw})
+            _time.sleep(0.15)
+        except Exception:
+            pass
+        n_cmts += bool(st["comments"])
+    if n_cmts:
+        print(f"  comments fetched for {n_cmts} stations", flush=True)
     # дедупликация дублей одной АЗС из OSM (node+way) по паре сеть+адрес:
     # статус предпочитаем отмеченный, марки объединяем, цены — посвежее
     merged, morder = {}, []
@@ -344,7 +377,16 @@ def collect_city(cfg):
             old["addr"] = st["addr"]
         if not old.get("pos") and st.get("pos"):
             old["pos"] = st["pos"]
+        cm = (old.get("comments") or []) + (st.get("comments") or [])
+        old["comments"] = sorted(cm, key=lambda c: c.get("_u") or "", reverse=True)[:2]
     stations_out = [merged[k] for k in morder]
+    # служебные поля в снимок не выгружаем
+    for st in stations_out:
+        st.pop("oid", None)
+        for c in st.get("comments") or []:
+            c.pop("_u", None)
+        if not st["comments"]:
+            st.pop("comments")
 
     tz = timezone(timedelta(hours=cfg.get("tz", 5)))
     off = f"+{cfg.get('tz', 5):02d}:00"
