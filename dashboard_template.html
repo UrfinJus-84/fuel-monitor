@@ -214,32 +214,37 @@ section{border:1px solid var(--border);background:var(--panel)}
 .range:hover{border-color:var(--text2)}
 .range:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
-/* ── адреса АЗС (третий уровень раскрытия) ── */
+/* ── адреса АЗС (третий уровень раскрытия) — строки в той же сетке .dcols ── */
 .stn-list{padding:2px 16px 10px 26px;display:flex;flex-direction:column;gap:2px}
-.stn{display:flex;align-items:center;gap:10px;padding:5px 8px;font-family:var(--mono);font-size:11.5px;border-radius:4px;flex-wrap:wrap}
+.stn{padding:4px 0;font-family:var(--mono);font-size:11.5px;border-radius:4px}
 .stn:hover{background:var(--panel2)}
 .stn.un{opacity:.6}
 .stn .sdot{width:7px;height:7px;border-radius:50%;flex:none}
-.stn .saddr{flex:1;min-width:130px;color:var(--text)}
-.fchip{border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:10px;color:var(--text2)}
+.stn .saddr{grid-column:1/4;display:flex;align-items:center;gap:8px;min-width:0;color:var(--text)}
+.stn .saddr .at{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stn .sfc{display:flex;justify-content:center;min-width:0}
+.fchip{border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:10px;color:var(--text2);white-space:nowrap}
 .fchip.yes{color:var(--ok);border-color:color-mix(in oklch, var(--ok) 45%, transparent);background:color-mix(in oklch, var(--ok) 12%, transparent)}
 .fchip.no{color:var(--crit);border-color:color-mix(in oklch, var(--crit) 35%, transparent)}
 .fchip i{font-style:normal;opacity:.6;margin-left:3px}
-.stn .sfl{display:flex;gap:4px;flex-wrap:wrap}
-.stn .sp{font-size:10.5px;color:var(--text2);white-space:nowrap}
-.stn .sst{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.stn .sst{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;text-align:right}
 .dnet{padding:0}
 .dnet summary{padding:7px 16px 7px 26px}
-.dnet .stn-list{padding-left:14px}
+.dnet .stn-list{padding-left:26px}
 @media (max-width:720px){
   .stn-list{padding:2px 8px 8px 12px}
   .dnet summary{padding-left:12px}
-  .dnet .stn-list{padding-left:8px}
+  .dnet .stn-list{padding-left:12px}
+  /* адрес — во всю ширину, отметки строкой ниже ровно под колонками марок */
+  .stn .saddr{grid-column:1/-1}
+  .stn>*:nth-child(2){grid-column:2}
+  .stn .sst{display:none}
+  .fchip .fp{display:none}
 }
 
 /* ── districts accordion ── */
 .dcols{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(90px,.85fr) 50px repeat(5,minmax(56px,1fr)) 58px;gap:6px;align-items:center}
-.dhead{padding:8px 16px;border-bottom:1px solid var(--border)}
+.dhead{position:sticky;top:var(--hdrh,0px);z-index:30;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--border)}
 .dhead span{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text2)}
 .dhead span:nth-child(n+4):not(:last-child){text-align:center}
 .dhead span:last-child{text-align:right}
@@ -494,6 +499,15 @@ function deltaHTML(cur, prv){
   if (Math.abs(d) < 0.05) return '<span class="delta flat">Δ 0</span>';
   return d>0 ? `<span class="delta up">▲ +${d.toFixed(1)}</span>` : `<span class="delta down">▼ ${d.toFixed(1)}</span>`;
 }
+
+/* липкая шапка таблиц: отступ сверху = фактическая высота верхней шапки */
+(() => {
+  const h = document.querySelector('header');
+  const set = () => document.documentElement.style.setProperty('--hdrh', h.offsetHeight + 'px');
+  set();
+  addEventListener('resize', set);
+  addEventListener('load', set);
+})();
 
 /* gauge */
 (() => {
@@ -779,30 +793,29 @@ function addrRows(list){
     const marked = !!st.status;
     /* марки из отметки; если отметка общая «есть» без перечня — считаем весь ассортимент карточки */
     const eff = st.fuels.length ? st.fuels : (st.status==='yes' ? (st.catalog||[]) : []);
-    /* цена внутри чипа: ≤3 суток — просто число, ≤30 — с датой, старше — скрываем */
+    /* цена внутри отметки: ≤3 суток — просто число, ≤30 — с датой, старше — скрываем */
     const chip = (f, cls) => {
       const nm = FN[f].replace('АИ-','');
       const pt = (st.prices||{})[f];
       let ptxt = '';
       if (pt){
         const age = pt[1] ? snapT - Date.parse(pt[1]) : 0;
-        if (age <= 3*864e5) ptxt = ` · ${pt[0].toFixed(2)}`;
-        else if (age <= 30*864e5) ptxt = ` · ${pt[0].toFixed(2)}<i>${pt[1].slice(8)}.${pt[1].slice(5,7)}</i>`;
+        if (age <= 3*864e5) ptxt = `<span class="fp"> · ${pt[0].toFixed(2)}</span>`;
+        else if (age <= 30*864e5) ptxt = `<span class="fp"> · ${pt[0].toFixed(2)}<i>${pt[1].slice(8)}.${pt[1].slice(5,7)}</i></span>`;
       }
       return `<span class="fchip ${cls}">${nm}${ptxt}</span>`;
     };
-    let chips;
-    if (marked){
-      chips = FO.map(f=>{
-        if (eff.includes(f)) return chip(f,'yes');
-        if ((st.catalog||[]).includes(f)) return chip(f,'no');
-        return '';
-      }).join('');
-    } else {
-      chips = (st.catalog||[]).length ? FO.filter(f=>(st.catalog||[]).includes(f)).map(f=>chip(f,'')).join('') : '<span class="fchip">нет отметок</span>';
-    }
+    /* отметки — строго по колонкам марок: одна ячейка = одна марка (АИ-92…Дизель) */
+    const cells = FO.map(f=>{
+      let c = '';
+      if (marked){
+        if (eff.includes(f)) c = chip(f,'yes');
+        else if ((st.catalog||[]).includes(f)) c = chip(f,'no');
+      } else if ((st.catalog||[]).includes(f)) c = chip(f,'');
+      return `<span class="sfc">${c}</span>`;
+    }).join('');
     const [lbl, cls] = ST_LBL[st.status] || ['нет отм.',''];
-    return `<div class="stn${marked?'':' un'}"><span class="sdot" style="background:${cls?`var(--${cls})`:'var(--border)'}"></span><span class="saddr">${st.addr}</span><span class="sfl">${chips}</span><span class="sst ${cls}">${lbl}</span></div>`;
+    return `<div class="stn dcols${marked?'':' un'}"><span class="saddr"><span class="sdot" style="background:${cls?`var(--${cls})`:'var(--border)'}"></span><span class="at" title="${st.addr.replace(/"/g,'')}">${st.addr}</span></span>${cells}<span class="sst ${cls}">${lbl}</span></div>`;
   }).join('');
 }
 
