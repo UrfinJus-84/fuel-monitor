@@ -290,6 +290,7 @@ section{border:1px solid var(--border);background:var(--panel)}
 .gnet{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.04em}
 .gaddr{font-family:var(--mono);font-size:11px;color:var(--text2)}
 .gfl{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:260px}
+.gside{display:flex;align-items:center;gap:10px;flex:none}
 .ggo{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:999px;padding:4px 12px;flex:none;white-space:nowrap;cursor:pointer}
 .ggo:hover{background:color-mix(in oklch, var(--accent) 12%, transparent)}
 /* бейдж «очередь» — в адресных строках таблиц и в гео-окне */
@@ -305,8 +306,10 @@ section{border:1px solid var(--border);background:var(--panel)}
   .geo-win{max-height:100vh;min-height:100vh;border-left:none;border-right:none}
   .gfl{max-width:none;justify-content:flex-start}
   .gst{flex-wrap:wrap}
-  /* адрес + отметки держат первую строку, чипы и кнопка переносятся ниже */
+  /* адрес + отметки держат первую строку; чипы и «Навигатор» —
+     всегда вторая строка целиком (чипы слева, кнопка справа) */
   .gmain{flex:1 1 60%;min-width:190px}
+  .gside{flex:1 1 100%;justify-content:space-between;flex-wrap:wrap;gap:8px}
 }
 
 /* ── сворачиваемый блок графика ── */
@@ -944,7 +947,7 @@ function addrRows(list){
     /* последние 2 отметки водителей с датой — если сборщик их привёз */
     const cmts = (st.comments || []).map(c =>
       `<span class="gcm"><b>${esc(c.t || '—')}</b> · ${esc(c.d)}</span>`).join('');
-    return `<div class="gst">${dHtml}<span class="gmain"><span class="gnet">${st.net}${qHtml}</span><span class="gaddr">${st.addr}</span>${cmts}</span><span class="gfl">${chips}</span><button class="ggo" type="button" data-lat="${st.pos[0]}" data-lon="${st.pos[1]}">Навигатор&nbsp;→</button></div>`;
+    return `<div class="gst">${dHtml}<span class="gmain"><span class="gnet">${st.net}${qHtml}</span><span class="gaddr">${st.addr}</span>${cmts}</span><span class="gside"><span class="gfl">${chips}</span><button class="ggo" type="button" data-lat="${st.pos[0]}" data-lon="${st.pos[1]}">Навигатор&nbsp;→</button></span></div>`;
   };
   /* открываем Яндекс Навигатор (офиц. URL-схема build_route_on_map);
      если приложения нет — через ~1,2 с открываем веб-версию Яндекс Карт с тем же маршрутом */
