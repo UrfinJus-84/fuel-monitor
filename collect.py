@@ -141,6 +141,12 @@ def has_fuel(fuel, now_set):
     return fuel in now_set or (fuel == "95" and "95+" in now_set)
 
 
+def fuel_avail(stt, fuel, now_set):
+    """Марка в наличии: статус «есть», и марка либо прямо указана в отметке,
+    либо марки не перечислены вовсе (общая отметка «есть» = весь ассортимент карточки)."""
+    return stt == "yes" and (not now_set or has_fuel(fuel, now_set))
+
+
 def carries(s, fuel, now_set):
     return fuel in catalog_fuels(s) or has_fuel(fuel, now_set)
 
@@ -182,7 +188,7 @@ def collect_city(cfg):
             if not carries(s, fuel, now):
                 continue
             base_n += 1
-            if stt == "yes" and has_fuel(fuel, now):
+            if fuel_avail(stt, fuel, now):
                 avail += 1
             elif stt == "queue":
                 queue += 1
@@ -205,7 +211,7 @@ def collect_city(cfg):
             continue
         m = [s for s in grp if str(s.get("status")) in marked_statuses]
         sc = {k: sum(1 for s in m if str(s.get("status")) == k) for k in marked_statuses}
-        nidx = round(sum(W[k] * sc[k] for k in marked_statuses) / len(m) * 100, 1) if m else None
+        sidx = round(sum(W[k] * sc[k] for k in marked_statuses) / len(m) * 100, 1) if m else None
         fuel_cells = {}
         for fuel in FUELS:
             fb = fa = 0
@@ -214,10 +220,14 @@ def collect_city(cfg):
                 if not carries(s, fuel, now):
                     continue
                 fb += 1
-                if str(s.get("status")) == "yes" and has_fuel(fuel, now):
+                if fuel_avail(str(s.get("status")), fuel, now):
                     fa += 1
             if fb:
                 fuel_cells[fuel] = {"avail": fa, "base": fb, "index": round(fa / fb * 100, 1)}
+        fb_sum = sum(c["base"] for c in fuel_cells.values())
+        # большая цифра сети = сводная доступность марок; если по маркам данных нет — статусный индекс
+        nidx = (round(sum(c["avail"] for c in fuel_cells.values()) / fb_sum * 100, 1)
+                if fb_sum else sidx)
         nets_out[net] = {"total": len(grp), "marked": len(m), "avail": sc["yes"],
                          "index": nidx, "fuels": fuel_cells}
 
@@ -233,7 +243,7 @@ def collect_city(cfg):
             continue
         m = [s for s in grp if str(s.get("status")) in marked_statuses]
         sc = {k: sum(1 for s in m if str(s.get("status")) == k) for k in marked_statuses}
-        didx = round(sum(W[k] * sc[k] for k in marked_statuses) / len(m) * 100, 1) if m else None
+        sidx = round(sum(W[k] * sc[k] for k in marked_statuses) / len(m) * 100, 1) if m else None
         fuel_cells = {}
         for fuel in FUELS:
             fb = fa = 0
@@ -242,7 +252,7 @@ def collect_city(cfg):
                 if not carries(s, fuel, now):
                     continue
                 fb += 1
-                if str(s.get("status")) == "yes" and has_fuel(fuel, now):
+                if fuel_avail(str(s.get("status")), fuel, now):
                     fa += 1
             if fb:
                 fuel_cells[fuel] = {"avail": fa, "base": fb, "index": round(fa / fb * 100, 1)}
@@ -253,7 +263,7 @@ def collect_city(cfg):
             if not gm:
                 continue
             nsc = {k: sum(1 for s in gm if str(s.get("status")) == k) for k in marked_statuses}
-            nidx = round(sum(W[k] * nsc[k] for k in marked_statuses) / len(gm) * 100, 1)
+            nsidx = round(sum(W[k] * nsc[k] for k in marked_statuses) / len(gm) * 100, 1)
             nfuels = {}
             for fuel in FUELS:
                 fb = fa = 0
@@ -262,13 +272,19 @@ def collect_city(cfg):
                     if not carries(s, fuel, now):
                         continue
                     fb += 1
-                    if str(s.get("status")) == "yes" and has_fuel(fuel, now):
+                    if fuel_avail(str(s.get("status")), fuel, now):
                         fa += 1
                 if fb:
                     nfuels[fuel] = {"avail": fa, "base": fb, "index": round(fa / fb * 100, 1)}
             gtotal = sum(1 for s in grp if net_of(s) == net)
+            nfb = sum(c["base"] for c in nfuels.values())
+            nidx = (round(sum(c["avail"] for c in nfuels.values()) / nfb * 100, 1)
+                    if nfb else nsidx)
             net_cells[net] = {"marked": len(gm), "total": gtotal, "avail": nsc["yes"],
                               "index": nidx, "fuels": nfuels}
+        fb_sum = sum(c["base"] for c in fuel_cells.values())
+        didx = (round(sum(c["avail"] for c in fuel_cells.values()) / fb_sum * 100, 1)
+                if fb_sum else sidx)
         dists_out[name] = {"total": len(grp), "marked": len(m), "avail": sc["yes"],
                            "index": didx, "fuels": fuel_cells, "networks": net_cells}
 
