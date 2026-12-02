@@ -300,6 +300,49 @@ def collect_city(cfg):
         if vals:
             prices[fuel] = {"med": round(statistics.median(vals), 2), "n": len(vals)}
 
+    # Детали по АЗС для разворота адресов на странице
+    # (хранятся только в самом свежем снимке, из истории вычищаются при сохранении)
+    stations_out = []
+    for s in stations:
+        now = norm_fuels(s.get("fuels_now"))
+        cat = catalog_fuels(s)
+        stt = str(s.get("status"))
+        pr = {}
+        for f, pd in (s.get("prices_now") or {}).items():
+            fn = "ДТ" if str(f).lower() == "dt" else ("95" if str(f) in ("95", "95+") else str(f))
+            if isinstance(pd, dict) and pd.get("p") and fn in FUELS:
+                pr[fn] = [pd["p"], (pd.get("t") or "")[:10]]
+        stations_out.append({
+            "net": net_of(s),
+            "dist": (dist_map.get(str(s["osm_id"])) or "Пригород") if cfg["districts"] else None,
+            "addr": s.get("addr") or s.get("name") or "АЗС",
+            "real_addr": bool(s.get("addr")),
+            "status": stt if stt in marked_statuses else "",
+            "fuels": [f for f in FUELS if f in now],
+            "catalog": [f for f in FUELS if f in cat],
+            "prices": pr,
+        })
+    # дедупликация дублей одной АЗС из OSM (node+way) по паре сеть+адрес:
+    # статус предпочитаем отмеченный, марки объединяем, цены — посвежее
+    merged, morder = {}, []
+    for st in stations_out:
+        key = (st["net"], st["addr"].strip().lower()) if st.pop("real_addr") else (st["net"], "osm:" + str(id(st)))
+        if key not in merged:
+            merged[key] = st
+            morder.append(key)
+            continue
+        old = merged[key]
+        if st["status"] and (not old["status"] or len(st["fuels"]) > len(old["fuels"])):
+            old["status"] = st["status"]
+        old["fuels"] = [f for f in FUELS if f in set(old["fuels"]) | set(st["fuels"])]
+        old["catalog"] = [f for f in FUELS if f in set(old["catalog"]) | set(st["catalog"])]
+        for f, pt in st["prices"].items():
+            if f not in old["prices"] or (pt[1] or "") > (old["prices"][f][1] or ""):
+                old["prices"][f] = pt
+        if old["addr"] in ("АЗС", old["net"]) and st["addr"] not in ("АЗС", st["net"]):
+            old["addr"] = st["addr"]
+    stations_out = [merged[k] for k in morder]
+
     tz = timezone(timedelta(hours=cfg.get("tz", 5)))
     off = f"+{cfg.get('tz', 5):02d}:00"
     snap = {
@@ -315,6 +358,7 @@ def collect_city(cfg):
         "networks": nets_out,
         "districts": dists_out,
         "prices_med": prices,
+        "stations": stations_out,
     }
 
     history_path = os.path.join(HERE, cfg["history"])
@@ -333,6 +377,8 @@ def collect_city(cfg):
             "fuels": {k: {"index": (v or {}).get("index")} for k, v in (s.get("fuels") or {}).items()},
         }
     hist = [s if i >= len(hist) - 2 else slim_snap(s) for i, s in enumerate(hist)]
+    for s in hist[:-1]:
+        s.pop("stations", None)  # адреса держим только в последнем снимке
     json.dump(hist, open(history_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"OK snapshot {snap['ts']} [{cfg['key']}] | stations={len(stations)} marked={marked} "
           f"station_idx={station_index} composite={composite} | history: {len(hist)}")
