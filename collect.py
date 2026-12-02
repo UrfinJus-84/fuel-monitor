@@ -325,35 +325,48 @@ def collect_city(cfg):
             "prices": pr,
             "comments": [],
         })
-    # Последние 2 комментария водителей — для АЗС, которые попадают в окно
+    # Последние 2 текстовых комментария водителей (вкладка «Комментарии»
+    # в карточке АЗС на gdebenz) — для станций, попадающих в окно
     # «Заправиться» (статус «есть»/«очередь» + есть информация по маркам).
-    # Время в API — UTC, переводим в пояс города. Сбои по отдельным АЗС
-    # не роняют сборку: у такой станции просто не будет комментариев.
-    import time as _time
-    STATUS_WORD = {"yes": "есть топливо", "no": "нет топлива", "queue": "очередь",
-                   "low": "мало топлива", "limit": "лимит"}
+    # Это живые реплики людей («Только дизель», «Всё есть, но очередь») —
+    # помогают решить, ехать ли, когда отметки противоречат друг другу.
+    # Опрос параллельный (пачками по 5), время API — UTC, переводим в пояс
+    # города. Сбой по отдельной АЗС не роняет сборку: у неё просто не будет
+    # комментариев.
+    from concurrent.futures import ThreadPoolExecutor
     tz_city = timezone(timedelta(hours=cfg.get("tz", 5)))
-    n_cmts = 0
-    for st in stations_out:
-        if st["status"] not in ("yes", "queue") or not (st["fuels"] or st["catalog"]):
-            continue
+
+    def fetch_chat(oid):
         try:
-            cmts = get(f"{BASE}/api/comments/{st['oid']}/recent?limit=2&fp=&cvt=")
-            for c in (cmts or [])[:2]:
-                txt = (c.get("detail") or STATUS_WORD.get(c.get("status"), "") or "").strip()
+            req = urllib.request.Request(
+                f"https://api.gdebenz.ru/api/chats/{oid}?limit=2",
+                headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+            d = json.load(urllib.request.urlopen(req, timeout=20))
+            out = []
+            for c in (d.get("comments") or [])[:2]:
+                txt = " ".join((c.get("body") or "").split())[:140]
                 if not txt:
                     continue
-                raw = (c.get("created_at") or "")[:16]
+                who = (c.get("author_name") or "").strip()
+                if who:
+                    txt = f"{who}: {txt}"
+                raw = (c.get("created_at") or "")
                 try:
-                    dt = datetime.strptime(raw, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).astimezone(tz_city)
+                    dt = datetime.strptime(raw[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).astimezone(tz_city)
                     lbl = dt.strftime("%d.%m %H:%M")
                 except ValueError:
                     lbl = ""
-                st["comments"].append({"d": txt[:140], "t": lbl, "_u": raw})
-            _time.sleep(0.15)
+                out.append({"d": txt, "t": lbl, "_u": raw})
+            return out
         except Exception:
-            pass
-        n_cmts += bool(st["comments"])
+            return []
+
+    cands = [st for st in stations_out
+             if st["status"] in ("yes", "queue") and (st["fuels"] or st["catalog"])]
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        for st, cmts in zip(cands, ex.map(lambda s: fetch_chat(s["oid"]), cands)):
+            st["comments"] = cmts
+    n_cmts = sum(1 for st in cands if st["comments"])
     if n_cmts:
         print(f"  comments fetched for {n_cmts} stations", flush=True)
     # дедупликация дублей одной АЗС из OSM (node+way) по паре сеть+адрес:
