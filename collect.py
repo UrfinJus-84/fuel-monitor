@@ -369,6 +369,27 @@ def collect_city(cfg):
     if os.path.exists(history_path):
         hist = json.load(open(history_path, encoding="utf-8"))
     hist.append(snap)
+    # прореживание истории: последние 7 суток — все снимки (каждые 30 мин),
+    # всё что старше — один (последний) снимок на день. Долгосрочный тренд
+    # сохраняется, а рост файла падает с ~3,6 МБ до ~30 КБ в год.
+    now_dt = datetime.now(tz)
+    pruned, last_old_day = [], None
+    for s in hist:
+        ts = s.get("ts") or ""
+        try:
+            dt = datetime.strptime(ts, "%Y-%m-%dT%H:%M:%S%z")
+        except ValueError:
+            pruned.append(s); last_old_day = None; continue
+        if now_dt - dt < timedelta(days=7):
+            pruned.append(s); last_old_day = None
+        else:
+            day = ts[:10]
+            if day == last_old_day and pruned:
+                pruned[-1] = s
+            else:
+                pruned.append(s)
+            last_old_day = day
+    hist = pruned
     # компактификация: полной детализацией (сети/районы/цены) остаются только
     # 2 последних снимка — они нужны для расчёта Δ; старые сокращаются до полей,
     # необходимых графику динамики. История при этом хранится вечно, файл не разрастается.

@@ -694,19 +694,34 @@ let solo = null;
       const t=el('text',{x:txp,y:HH-10,'text-anchor':anch,'font-size':10,style:'fill:var(--text2)','font-family':'JetBrains Mono, monospace'});
       t.textContent=fmtX(HD[i].ts); svg.appendChild(t);
     });
+    /* прореживание при больших объёмах: из каждой группы берём мин и макс —
+       всплески сохраняются, скорость не зависит от глубины истории */
+    const MAXP = 600;
+    const dec = pts => {
+      if (pts.length <= MAXP) return pts;
+      const out = [], bk = Math.ceil(pts.length/(MAXP/2));
+      for (let i=0; i<pts.length; i+=bk){
+        const g = pts.slice(i, i+bk);
+        let mn = g[0], mx = g[0];
+        g.forEach(p=>{ if(p[2]<mn[2]) mn=p; if(p[2]>mx[2]) mx=p; });
+        if (mn[0] <= mx[0]) out.push(mn, mx); else out.push(mx, mn);
+      }
+      return out;
+    };
     SERIES.forEach(k=>{
       if(!vis[k] || (solo && k!==solo && k!=='composite')) return;
       const vals = seriesOf(k, HD), pts=[];
       vals.forEach((v,i)=>{ if(v!=null) pts.push([X(i),Y(v),v]); });
       if(!pts.length) return;
+      const dpts = dec(pts);
       const dim = solo && k!==solo;
       const op = dim ? 0.18 : 1, wdt = k==='composite' ? 2.6 : 1.6;
-      if(pts.length>1){
-        svg.appendChild(el('path',{d:pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),
+      if(dpts.length>1){
+        svg.appendChild(el('path',{d:dpts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),
           fill:'none',stroke:SCOL[k],'stroke-width':wdt,opacity:op,
           'stroke-dasharray':k==='composite'?'6 3':'none'}));
       }
-      pts.forEach(p=>svg.appendChild(el('circle',{cx:p[0],cy:p[1],r:k==='composite'?3:2.4,fill:SCOL[k],opacity:op})));
+      dpts.forEach(p=>svg.appendChild(el('circle',{cx:p[0],cy:p[1],r:k==='composite'?3:2.4,fill:SCOL[k],opacity:op})));
     });
   }
 
@@ -716,7 +731,7 @@ let solo = null;
     const scope = d ? ` · срез: ${sel.options[sel.selectedIndex].text}` : ' · весь период';
     document.getElementById('chart-note').textContent = n<6
       ? `История накапливается: ${n} ${plural}. Тренд станет показательным после нескольких автоматических обновлений.`
-      : `${n} ${plural} · шаг 1 ч${scope}`;
+      : `${n} ${plural} · шаг 30 мин${scope}`;
   }
 
   /* срез по периоду */
