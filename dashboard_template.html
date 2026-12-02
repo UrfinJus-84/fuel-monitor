@@ -156,7 +156,7 @@ section{border:1px solid var(--border);background:var(--panel)}
 .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1.5s ease-in-out infinite}
 .ok{color:var(--ok)} .warn{color:var(--warn)} .crit{color:var(--crit)} .none{color:var(--text2)}
 .pill.ok{color:var(--ok)} .pill.warn{color:var(--warn)} .pill.crit{color:var(--crit)} .pill.none{color:var(--text2)}
-.stat-v{font-family:var(--mono);font-size:28px;font-weight:600;line-height:1.2}
+.stat-v{font-family:var(--mono);font-size:56px;font-weight:700;line-height:1;letter-spacing:-.02em}
 .stat-sub{font-family:var(--mono);font-size:10px;color:var(--text2);letter-spacing:.08em;margin-top:6px;text-transform:uppercase}
 .delta{font-family:var(--mono);font-size:12px;font-weight:600}
 .delta.up{color:var(--ok)} .delta.down{color:var(--crit)} .delta.flat{color:var(--text2)}
@@ -329,7 +329,7 @@ footer p+p{margin-top:6px}
   .mission>*{padding:14px;min-width:0}
   .mission>*:first-child,.mission>*:last-child{grid-column:1/-1}
   .gauge-num{font-size:44px}
-  .stat-v{font-size:19px}
+  .stat-v{font-size:40px}
   .stat-sub{font-size:9px}
   .hdr-meta{width:100%;justify-content:space-between}
   .hdr-meta .cell{text-align:left}
@@ -403,7 +403,7 @@ footer p+p{margin-top:6px}
 
 <main>
   <section aria-label="Сводные индексы">
-    <div class="sec-head"><span class="label">Mission control · сводные индексы</span><span class="label" id="mc-date"></span></div>
+    <div class="sec-head"><span class="label">Сводные индексы</span><span class="label" id="mc-date"></span></div>
     <div class="mission">
       <div class="mcell mcard lvl-__COMP_CLS__" id="compcard" data-f="composite" tabindex="0" role="button" aria-pressed="false" aria-label="Подсветить сводный индекс на графике">
         <div class="label">Сводный индекс по маркам<span class="hint" tabindex="0" aria-label="Как считается">?<span class="hint-b">Средний индекс доступности пяти марок (АИ-92, 95, 98, 100, ДТ) по отмеченным АЗС, марки взвешены по числу заправок, где они представлены. Уровни: 70+ стабильно · 40–70 напряжённо · ниже 40 критично. Нажатие на карточку подсвечивает сводную линию на графике ниже.</span></span></div>
@@ -420,19 +420,19 @@ footer p+p{margin-top:6px}
       </div>
       <div class="mcell">
         <div class="label">Обновление данных<span class="hint hr" tabindex="0" aria-label="Как считается">?<span class="hint-b">Первая цифра — АЗС, по которым есть свежие отметки водителей; вторая — все АЗС в зоне мониторинга (__CITY__ с округой) по данным gdebenz.ru. В индексы входят только станции с отметками. Снимок обновляется автоматически каждый час.</span></span></div>
-        <div class="stat-v" id="cover">__MARKED__<small style="font-size:14px;color:var(--text2)">/__TOTAL__</small></div>
-        <div class="stat-sub">АЗС со свежими отметками</div>
+        <div class="stat-v" id="cover">__MARKED__<small style="font-size:20px;color:var(--text2)">/__TOTAL__</small></div>
+        <div class="stat-sub" style="font-size:12px;margin-top:10px">АЗС со свежими отметками</div>
       </div>
       <div class="mcell">
         <div class="label">Статусы города<span class="hint hr" tabindex="0" aria-label="Как считается">?<span class="hint-b">Распределение свежих отметок водителей gdebenz.ru: есть топливо · нет · очередь · мало · лимит. Сумма статусов равна числу отмеченных АЗС из блока «Обновление данных» — ниже показано, по скольким станциям собрана картина.</span></span></div>
-        <div class="stat-sub" id="statusline" style="margin-top:10px;line-height:2"></div>
-        <div class="stat-sub" style="margin-top:4px">по __MARKED__ отмеченным АЗС из __TOTAL__</div>
+        <div class="stat-sub" id="statusline" style="margin-top:10px;line-height:1.9;font-size:15px;letter-spacing:.04em"></div>
+        <div class="stat-sub" style="margin-top:6px;font-size:12px">по __MARKED__ отмеченным АЗС из __TOTAL__</div>
       </div>
     </div>
   </section>
 
   <section aria-label="Индексы по маркам топлива">
-    <div class="sec-head"><span class="label">Индекс доступности по маркам</span><span class="label">нажмите на карточку — подсветка на графике</span></div>
+    <div class="sec-head"><span class="label">Индекс доступности по маркам (за 24 часа)</span><span class="label">нажмите на карточку — подсветка на графике</span></div>
     <div class="fuels" id="fuels"></div>
   </section>
 
@@ -576,7 +576,7 @@ function deltaHTML(cur, prv){
   document.getElementById('st-delta').innerHTML = deltaHTML(last.station_index, prev&&prev.station_index);
   const sc = last.status_counts;
   document.getElementById('statusline').innerHTML =
-    `<span class="ok">● есть ${sc.yes}</span><br><span class="crit">● нет ${sc.no}</span><br><span class="warn">● очередь ${sc.queue} · мало ${sc.low||0} · лимит ${sc.limit||0}</span>`;
+    `<span class="ok">●&nbsp;есть&nbsp;${sc.yes}</span><br><span class="crit">●&nbsp;нет&nbsp;${sc.no}</span><br><span class="warn">●&nbsp;очередь&nbsp;${sc.queue}&nbsp;·&nbsp;мало&nbsp;${sc.low||0}&nbsp;·&nbsp;лимит&nbsp;${sc.limit||0}</span>`;
   document.getElementById('mc-date').textContent = 'снимок ' + fmtT(last.ts) + ' __TZ_LBL__';
 })();
 
@@ -609,8 +609,10 @@ function deltaHTML(cur, prv){
 })();
 
 /* fuel cards */
+const SPARK_FROM = Date.parse(last.ts) - 24*36e5; // мини-графики — фиксированные последние 24 часа
 const spark = (key) => {
-  const vals = seriesOf(key).filter(v=>v!=null), col = SCOL[key];
+  const hd = H.filter(s => Date.parse(s.ts) >= SPARK_FROM);
+  const vals = seriesOf(key, hd).filter(v=>v!=null), col = SCOL[key];
   if (!vals.length) return '';
   const w=100,h=38,px=3;
   const pts = vals.map((v,i)=>[vals.length===1?w/2:px+i*(w-2*px)/(vals.length-1), h-4-(v/100)*(h-10)]);
