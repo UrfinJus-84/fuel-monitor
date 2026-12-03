@@ -136,7 +136,7 @@ header{
 .hdr-mid{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap}
 .hdr-mid .v{font-family:var(--mono);font-size:13px;font-weight:600}
 .hdr-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
-.hdr-act .citybtn{cursor:pointer}
+.hdr-act .citybtn{cursor:pointer;color:var(--text);border-color:color-mix(in oklch, var(--text) 35%, transparent)}
 
 /* ── основная сетка ── */
 main{max-width:1440px;margin:0 auto;padding:20px;display:grid;gap:16px}
@@ -151,10 +151,6 @@ section{border:1px solid var(--border);background:var(--panel)}
 .mcell.lvl-ok{background:color-mix(in oklch, var(--ok) 13%, var(--panel))}
 .mcell.lvl-warn{background:color-mix(in oklch, var(--warn) 15%, var(--panel))}
 .mcell.lvl-crit{background:color-mix(in oklch, var(--crit) 15%, var(--panel))}
-.mcard{cursor:pointer;transition:box-shadow .15s ease}
-.mcard:hover{box-shadow:inset 0 0 0 1px var(--text2)}
-.mcard:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
-.mcard.sel{box-shadow:inset 0 0 0 2px var(--accent)}
 /* подсказка «?» */
 .hint{position:relative;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--text2);color:var(--text2);font-family:var(--mono);font-size:9px;font-weight:700;cursor:help;margin-left:6px;vertical-align:1px;user-select:none;-webkit-tap-highlight-color:transparent}
 .hint:hover,.hint:focus-visible,.hint:focus{border-color:var(--accent);color:var(--accent);outline:none}
@@ -176,10 +172,7 @@ section{border:1px solid var(--border);background:var(--panel)}
 
 /* ── fuel cards ── */
 .fuels{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border)}
-.fcard{background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:background .15s ease}
-.fcard:hover,.fcard:focus-visible{background:var(--panel2);outline:none}
-.fcard:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
-.fcard.sel{box-shadow:inset 0 0 0 1px var(--accent)}
+.fcard{background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:10px;transition:background .15s ease}
 .fcard .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .fcard .name{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.12em}
 .fcard .idx{font-family:var(--mono);font-size:34px;font-weight:700;line-height:1}
@@ -435,8 +428,8 @@ footer p+p{margin-top:6px}
   <section aria-label="Сводные индексы">
     <div class="sec-head"><span class="label">Сводные индексы</span><span class="label" id="mc-date"></span></div>
     <div class="mission">
-      <div class="mcell mcard lvl-__COMP_CLS__" id="compcard" data-f="composite" tabindex="0" role="button" aria-pressed="false" aria-label="Подсветить сводный индекс на графике">
-        <div class="label">Сводный индекс по маркам<span class="hint" tabindex="0" aria-label="Как считается">?<span class="hint-b">Средний индекс доступности пяти марок (АИ-92, 95, 98, 100, ДТ) по отмеченным АЗС, марки взвешены по числу заправок, где они представлены. Уровни: 70+ стабильно · 40–70 напряжённо · ниже 40 критично. Нажатие на карточку открывает график с подсвеченной сводной линией.</span></span></div>
+      <div class="mcell lvl-__COMP_CLS__" id="compcard">
+        <div class="label">Сводный индекс по маркам<span class="hint" tabindex="0" aria-label="Как считается">?<span class="hint-b">Средний индекс доступности пяти марок (АИ-92, 95, 98, 100, ДТ) по отмеченным АЗС, марки взвешены по числу заправок, где они представлены. Уровни: 70+ стабильно · 40–70 напряжённо · ниже 40 критично.</span></span></div>
         <div class="gauge-num __COMP_CLS__" id="compnum">__COMP__<small>/100</small></div>
         <div class="gauge-bars" id="gbars"></div>
         <span class="pill __COMP_CLS__">__COMP_LEVEL__</span>
@@ -462,7 +455,7 @@ footer p+p{margin-top:6px}
   </section>
 
   <section aria-label="Индексы по маркам топлива">
-    <div class="sec-head"><span class="label">Индекс доступности по маркам (за 24 часа)</span><span class="label">нажмите на карточку — подсветка на графике</span></div>
+    <div class="sec-head"><span class="label">Индекс доступности по маркам (за 24 часа)</span></div>
     <div class="fuels" id="fuels"></div>
   </section>
 
@@ -656,7 +649,7 @@ function renderFuels(){
   el.innerHTML = FO.map(f => {
     const d = last.fuels[f]||{}, pd = prev && prev.fuels[f];
     const c = clsOf(d.index), price = (last.prices_med[f]||{}).med;
-    return `<div class="fcard" data-f="${f}" tabindex="0" role="button" aria-pressed="false" aria-label="Подсветить ${FN[f]} на графике">
+    return `<div class="fcard">
       <div class="top"><span class="name">${FN[f]}</span></div>
       <div class="idx ${c}">${d.index==null?'—':d.index}</div>
       <div>${deltaHTML(d.index, pd&&pd.index)}</div>
@@ -670,7 +663,6 @@ renderFuels();
 
 /* main chart */
 const vis = Object.fromEntries(SERIES.map(k=>[k,true]));
-let solo = null;
 (() => {
   const svg = document.getElementById('mainchart'), NS='http://www.w3.org/2000/svg';
   const HH=340, L=46, R=14, T=18, B=34;
@@ -700,7 +692,7 @@ let solo = null;
     /* ось Y — автозум по видимым сериям */
     let lo=100, hi=0;
     SERIES.forEach(k=>{
-      if(!vis[k] || (solo && k!==solo && k!=='composite')) return;
+      if(!vis[k]) return;
       seriesOf(k, HD).forEach(v=>{ if(v!=null){ lo=Math.min(lo,v); hi=Math.max(hi,v); } });
     });
     if (lo>hi){ lo=0; hi=100; }
@@ -759,19 +751,18 @@ let solo = null;
       return out;
     };
     SERIES.forEach(k=>{
-      if(!vis[k] || (solo && k!==solo && k!=='composite')) return;
+      if(!vis[k]) return;
       const vals = seriesOf(k, HD), pts=[];
       vals.forEach((v,i)=>{ if(v!=null) pts.push([X(i),Y(v),v]); });
       if(!pts.length) return;
       const dpts = dec(pts);
-      const dim = solo && k!==solo;
-      const op = dim ? 0.18 : 1, wdt = k==='composite' ? 2.6 : 1.6;
+      const wdt = k==='composite' ? 2.6 : 1.6;
       if(dpts.length>1){
         svg.appendChild(el('path',{d:dpts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),
-          fill:'none',stroke:SCOL[k],'stroke-width':wdt,opacity:op,
+          fill:'none',stroke:SCOL[k],'stroke-width':wdt,
           'stroke-dasharray':k==='composite'?'6 3':'none'}));
       }
-      dpts.forEach(p=>svg.appendChild(el('circle',{cx:p[0],cy:p[1],r:k==='composite'?3:2.4,fill:SCOL[k],opacity:op})));
+      dpts.forEach(p=>svg.appendChild(el('circle',{cx:p[0],cy:p[1],r:k==='composite'?3:2.4,fill:SCOL[k]})));
     });
   }
 
@@ -810,7 +801,7 @@ let solo = null;
     if (cx==null || !n) return;
     const sx = (cx-r.left)*(W/r.width);
     let bi=0,bd=1e9; for(let i=0;i<n;i++){const d=Math.abs(X(i)-sx); if(d<bd){bd=d;bi=i;}}
-    const rows = SERIES.filter(k=>vis[k]&&(!solo||k===solo||k==='composite')).map(k=>{
+    const rows = SERIES.filter(k=>vis[k]).map(k=>{
       const v=seriesOf(k, HD)[bi]; return v==null?'':`<div class="row"><span style="color:${SCOL[k]}">${SNAME[k]}</span><b>${v}</b></div>`;
     }).join('');
     tip.innerHTML = `<div class="t-date">${fmtT(HD[bi].ts)} __TZ_LBL__</div>`+rows;
@@ -845,40 +836,7 @@ let solo = null;
   paintLegend();
 
   /* перерисовка при смене темы */
-  const compcard = document.getElementById('compcard');
-  const syncSel = ()=>{
-    fuelsEl.querySelectorAll('.fcard').forEach(x=>{
-      const on = x.dataset.f===solo;
-      x.classList.toggle('sel',on); x.setAttribute('aria-pressed',String(on));
-    });
-    if (compcard){
-      const on = solo==='composite';
-      compcard.classList.toggle('sel',on); compcard.setAttribute('aria-pressed',String(on));
-    }
-  };
-  window.__redrawChart = ()=>{ paintLegend(); syncSel(); draw(); };
-
-  /* card → solo highlight (делегирование — карточки перерисовываются при смене темы) */
-  const fuelsEl = document.getElementById('fuels');
-  const soloAct = c=>{
-    const f=c.dataset.f;
-    solo = solo===f ? null : f;
-    syncSel();
-    draw();
-    chartOpen();
-  };
-  fuelsEl.addEventListener('click', e=>{ const c=e.target.closest('.fcard'); if(c) soloAct(c); });
-  fuelsEl.addEventListener('keydown', e=>{
-    const c=e.target.closest('.fcard');
-    if(c && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); soloAct(c); }
-  });
-
-  /* сводный индекс (карточка в mission control) → solo линии composite */
-  window.__soloComposite = ()=>{
-    solo = solo==='composite' ? null : 'composite';
-    syncSel(); draw();
-    chartOpen();
-  };
+  window.__redrawChart = ()=>{ paintLegend(); draw(); };
 
   /* модальное окно графика: кнопка в шапке, Esc, клик по фону */
   const chartOv = document.getElementById('chartov');
@@ -891,20 +849,6 @@ let solo = null;
   addEventListener('resize', () => { if (!chartOv.hidden) draw(); });
 
   applyRange(); // первичная отрисовка с учётом сохранённого среза
-})();
-
-/* сводный индекс — кликабельная карточка (подсказка «?» клик не пробрасывает) */
-(() => {
-  const cc = document.getElementById('compcard');
-  if (!cc) return;
-  cc.addEventListener('click', e=>{
-    if (e.target.closest('.hint')) return;
-    if (window.__soloComposite) window.__soloComposite();
-  });
-  cc.addEventListener('keydown', e=>{
-    if (e.target !== cc) return;
-    if (e.key==='Enter'||e.key===' '){ e.preventDefault(); if (window.__soloComposite) window.__soloComposite(); }
-  });
 })();
 
 /* tabs: районы / сети — по умолчанию «Район × марка»;
