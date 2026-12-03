@@ -37,11 +37,13 @@ def level(idx):
 
 
 def city_switcher(active_key):
-    parts = []
+    """Выпадающий список городов в шапке; переход — по onchange."""
+    opts = []
     for c in CITIES:
-        cls = "citybtn on" if c["key"] == active_key else "citybtn"
-        parts.append(f'<a class="{cls}" href="{c["out"]}">{c["name"]}</a>')
-    return "".join(parts)
+        sel = " selected" if c["key"] == active_key else ""
+        opts.append(f'<option value="{c["out"]}"{sel}>{c["name"]}</option>')
+    return ('<select class="citysel" aria-label="Выбор города" '
+            f'onchange="if(this.value)location.href=this.value">{"".join(opts)}</select>')
 
 
 def build(cfg, tpl):

@@ -88,7 +88,7 @@ body::after{ /* scanline overlay */
 
 /* ── header ── */
 header{
-  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  position:sticky;top:0;z-index:50;display:flex;flex-direction:column;gap:10px;
   padding:10px 20px;border-bottom:1px solid var(--border);
   background:var(--headerbg);backdrop-filter:blur(10px);
 }
@@ -112,6 +112,11 @@ header{
 .geostate::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px}
 .geostate.on{color:var(--ok);border-color:var(--ok);background:color-mix(in oklch, var(--ok) 12%, transparent);box-shadow:0 0 8px color-mix(in oklch, var(--ok) 55%, transparent)}
 .geostate.on::before{animation:pulse 1.5s ease-in-out infinite}
+/* выпадающий список городов в шапке */
+.citysel{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 8px;margin-top:6px;cursor:pointer}
+.citysel:hover{color:var(--accent);border-color:var(--accent)}
+/* модальное окно графика — шире стандартного */
+.chart-win{width:min(1000px,100%)}
 /* кнопка обновления, если данные старше часа */
 #reloadbtn.stale{color:var(--crit);border-color:var(--crit);font-weight:700;animation:pulse 1.5s ease-in-out infinite}
 .live{
@@ -121,14 +126,17 @@ header{
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 1.5s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 oklch(0.77 0.16 162 / .5)}50%{opacity:.55;box-shadow:0 0 0 5px transparent}}
 /* переключатель темы */
-.theme-sw{display:inline-flex;gap:2px;border:1px solid var(--border);padding:2px;background:var(--panel)}
+.theme-sw{display:inline-flex;gap:2px;border:1px solid var(--border);padding:2px;background:var(--panel);margin-left:auto}
 .tbtn{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);background:transparent;border:1px solid transparent;padding:5px 10px;cursor:pointer;min-height:30px;transition:all .15s ease}
 .tbtn:hover{color:var(--text);border-color:var(--border)}
 .tbtn.on{color:var(--accent);border-color:var(--accent);background:color-mix(in oklch, var(--accent) 12%, transparent)}
 .tbtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.hdr-meta{margin-left:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.hdr-meta .cell{text-align:right}
-.hdr-meta .v{font-family:var(--mono);font-size:13px;font-weight:600}
+.hdr-top{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.hdr-bottom{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap}
+.hdr-mid{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap}
+.hdr-mid .v{font-family:var(--mono);font-size:13px;font-weight:600}
+.hdr-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.hdr-act .citybtn{cursor:pointer}
 
 /* ── основная сетка ── */
 main{max-width:1440px;margin:0 auto;padding:20px;display:grid;gap:16px}
@@ -318,16 +326,6 @@ section{border:1px solid var(--border);background:var(--panel)}
   .gside{flex:1 1 100%;justify-content:space-between;flex-wrap:wrap;gap:8px}
 }
 
-/* ── сворачиваемый блок графика ── */
-.chartdet summary{list-style:none;cursor:pointer;user-select:none}
-.chartdet summary::-webkit-details-marker{display:none}
-.chartdet summary::marker{content:""}
-.chart-sum:hover{background:var(--panel2)}
-.chartdet[open] .chart-sum{border-bottom:1px solid var(--border)}
-.chart-hint{color:var(--accent)}
-.chartdet[open] .chart-hint-open{display:none}
-.chartdet:not([open]) .chart-hint-close{display:none}
-
 /* ── footer ── */
 footer{padding:18px 20px;border:1px solid var(--border);background:var(--panel);color:var(--text2);font-size:13px;line-height:1.7}
 footer .label{margin-bottom:8px;display:block}
@@ -339,9 +337,17 @@ footer p+p{margin-top:6px}
 }
 @media (max-width:720px){
   main{padding:12px;gap:12px}
-  header{padding:10px 12px;gap:10px}
+  header{padding:10px 12px;gap:10px;position:static}
+  .hdr-top{gap:8px 10px}
   .radar{width:28px;height:28px}
   .brand h1{font-size:12px}
+  /* шапка: мета сеткой 2 колонки, кнопки — стопкой на всю ширину */
+  .hdr-mid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;width:100%}
+  .hdr-mid .cell:nth-child(3){grid-column:1/-1}
+  .hdr-mid .v{font-size:12px}
+  .hdr-act{display:grid;grid-template-columns:1fr;gap:8px;width:100%;margin-left:0}
+  .hdr-act .geobtn{order:-1;width:100%}
+  .hdr-act .citybtn{width:100%;padding:10px}
   /* mission: крупный индекс сверху, статы по две колонки */
   .mission{grid-template-columns:1fr 1fr}
   .mission>*{padding:14px;min-width:0}
@@ -349,8 +355,6 @@ footer p+p{margin-top:6px}
   .gauge-num{font-size:44px}
   .stat-v{font-size:40px}
   .stat-sub{font-size:9px}
-  .hdr-meta{width:100%;justify-content:space-between}
-  .hdr-meta .cell{text-align:left}
   /* карточки марок — компактные */
   .fuels{grid-template-columns:1fr 1fr}
   .fcard{padding:12px;gap:6px}
@@ -388,6 +392,7 @@ footer p+p{margin-top:6px}
 </head>
 <body>
 <header>
+  <div class="hdr-top">
   <div class="brand">
     <svg class="radar" viewBox="0 0 40 40" aria-hidden="true">
       <circle cx="20" cy="20" r="17" fill="none" style="stroke:var(--border)" stroke-width="1"/>
@@ -410,12 +415,18 @@ footer p+p{margin-top:6px}
     <button class="tbtn" data-t="milk" type="button">Молочная</button>
     <button class="tbtn" data-t="light" type="button">Белая</button>
   </div>
-  <div class="hdr-meta">
+  </div>
+  <div class="hdr-bottom">
+  <div class="hdr-mid">
     <div class="cell"><div class="label">Снимок</div><div class="v">__SNAP_TS__</div></div>
     <div class="cell"><div class="label">Точек истории</div><div class="v" id="hcount">__SNAP_COUNT__</div></div>
     <div class="cell"><div class="label">Периодичность</div><div class="v">каждые 30 минут</div><div class="v" id="nextupd" style="font-size:10px;color:var(--accent);font-weight:400;margin-top:3px">…</div></div>
-    <div class="cell"><div class="v" style="display:flex;gap:6px;flex-wrap:wrap;min-height:28px;align-items:center"><button class="geobtn" id="geobtn" type="button">Заправиться ▸</button></div></div>
-    <div class="cell"><div class="label">Вручную</div><div class="v" style="display:flex;gap:6px;flex-wrap:wrap"><button class="citybtn" id="reloadbtn" type="button" onclick="location.reload()" style="cursor:pointer">обновить стр.</button></div></div>
+  </div>
+  <div class="hdr-act">
+    <button class="citybtn" id="chartbtn" type="button">графики сводных индексов ▸</button>
+    <button class="geobtn" id="geobtn" type="button">Заправиться ▸</button>
+    <button class="citybtn" id="reloadbtn" type="button" onclick="location.reload()">обновить стр.</button>
+  </div>
   </div>
 </header>
 
@@ -424,7 +435,7 @@ footer p+p{margin-top:6px}
     <div class="sec-head"><span class="label">Сводные индексы</span><span class="label" id="mc-date"></span></div>
     <div class="mission">
       <div class="mcell mcard lvl-__COMP_CLS__" id="compcard" data-f="composite" tabindex="0" role="button" aria-pressed="false" aria-label="Подсветить сводный индекс на графике">
-        <div class="label">Сводный индекс по маркам<span class="hint" tabindex="0" aria-label="Как считается">?<span class="hint-b">Средний индекс доступности пяти марок (АИ-92, 95, 98, 100, ДТ) по отмеченным АЗС, марки взвешены по числу заправок, где они представлены. Уровни: 70+ стабильно · 40–70 напряжённо · ниже 40 критично. Нажатие на карточку подсвечивает сводную линию на графике ниже.</span></span></div>
+        <div class="label">Сводный индекс по маркам<span class="hint" tabindex="0" aria-label="Как считается">?<span class="hint-b">Средний индекс доступности пяти марок (АИ-92, 95, 98, 100, ДТ) по отмеченным АЗС, марки взвешены по числу заправок, где они представлены. Уровни: 70+ стабильно · 40–70 напряжённо · ниже 40 критично. Нажатие на карточку открывает график с подсвеченной сводной линией.</span></span></div>
         <div class="gauge-num __COMP_CLS__" id="compnum">__COMP__<small>/100</small></div>
         <div class="gauge-bars" id="gbars"></div>
         <span class="pill __COMP_CLS__">__COMP_LEVEL__</span>
@@ -454,37 +465,6 @@ footer p+p{margin-top:6px}
     <div class="fuels" id="fuels"></div>
   </section>
 
-  <section aria-label="Динамика индексов">
-    <details class="chartdet" id="chartdet">
-      <summary class="sec-head chart-sum">
-        <span class="label">Динамика индексов во времени</span>
-        <span class="label chart-hint chart-hint-open">развернуть ▸</span>
-        <span class="label chart-hint chart-hint-close">свернуть ▾</span>
-      </summary>
-      <div class="sec-head">
-        <div class="legend" id="legend"></div>
-        <label class="range-wrap label" for="range">Срез
-          <select class="range" id="range">
-            <option value="1">1 день</option>
-            <option value="3">3 дня</option>
-            <option value="7">7 дней (неделя)</option>
-            <option value="14">14 дней</option>
-            <option value="30">1 месяц</option>
-            <option value="90">3 месяца</option>
-            <option value="180">6 месяцев</option>
-            <option value="365">12 месяцев</option>
-            <option value="0">весь период</option>
-          </select>
-        </label>
-      </div>
-      <div class="chart-wrap">
-        <svg id="mainchart" viewBox="0 0 960 340" role="img" aria-label="График динамики индексов доступности"></svg>
-        <div class="tip" id="tip"></div>
-      </div>
-      <div class="chart-note" id="chart-note"></div>
-    </details>
-  </section>
-
   <section aria-label="Разрезы по сетям и районам">
     <div class="sec-head">
       <div class="seg" role="tablist" aria-label="Выбор разреза">
@@ -506,7 +486,7 @@ footer p+p{margin-top:6px}
   <footer>
     <span class="label">Методика</span>
     <p>Индекс доступности (0–100) — взвешенная доля АЗС по статусам отметок водителей: «есть» = 1,0 · «очередь» = 0,5 · «лимит» = 0,4 · «мало» = 0,25 · «нет» = 0. Уровни: 70+ стабильно, 40–70 напряжённо, ниже 40 критично. Марочный индекс считается по заправкам, где марка есть в карточке или отмечалась водителями.</p>
-    <p>Источник — народный агрегатор ГдеБЕНЗ (gdebenz.ru): статусы ставят сами водители, сервис их не проверяет. Данные — оперативный ориентир, а не официальная сводка сетей; наличие топлива уточняйте на месте. Страница обновляется автоматически каждый час, история накапливается с __SNAP_TS__.</p>
+    <p>Источник — народный агрегатор ГдеБЕНЗ (gdebenz.ru): статусы ставят сами водители, сервис их не проверяет. Данные — оперативный ориентир, а не официальная сводка сетей; наличие топлива уточняйте на месте. Страница обновляется автоматически каждые 30 минут, история хранится за последние 7 суток.</p>
     <p class="mono" style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-top:10px">Сформировано: __GEN_AT__ · всего снимков: __SNAP_COUNT__</p>
   </footer>
 </main>
@@ -525,6 +505,35 @@ footer p+p{margin-top:6px}
     </div>
     <div class="geo-list" id="geolist"></div>
     <div class="geo-foot">АЗС со статусом «есть топливо» или «очередь» и отметками по маркам · под адресом — «спорно» — свежие отметки противоречат друг другу, читайте комментарии · под адресом — последние комментарии водителей с датой (для решения «ехать / не ехать») · «навигатор» открывает Яндекс Навигатор с маршрутом от вашей точки (если приложения нет — Яндекс Карты в браузере)</div>
+  </div>
+</div>
+
+<div class="geo-ov" id="chartov" hidden>
+  <div class="geo-win chart-win" role="dialog" aria-modal="true" aria-label="Графики сводных индексов">
+    <div class="geo-head">
+      <div>
+        <div class="geo-title">Графики сводных индексов</div>
+        <div class="geo-sub">динамика за последние 7 дней · клик по легенде скрывает линию · наведение на график — значения</div>
+      </div>
+      <div class="geo-side">
+        <button class="citybtn" id="chartx" type="button" style="cursor:pointer">закрыть ✕</button>
+      </div>
+    </div>
+    <div class="sec-head">
+      <div class="legend" id="legend"></div>
+      <label class="range-wrap label" for="range">Срез
+        <select class="range" id="range">
+          <option value="1">1 день</option>
+          <option value="3">3 дня</option>
+          <option value="7" selected>7 дней (неделя)</option>
+        </select>
+      </label>
+    </div>
+    <div class="chart-wrap">
+      <svg id="mainchart" viewBox="0 0 960 340" role="img" aria-label="График динамики индексов доступности"></svg>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="chart-note" id="chart-note"></div>
   </div>
 </div>
 <script>
@@ -647,7 +656,7 @@ function renderFuels(){
     const d = last.fuels[f]||{}, pd = prev && prev.fuels[f];
     const c = clsOf(d.index), price = (last.prices_med[f]||{}).med;
     return `<div class="fcard" data-f="${f}" tabindex="0" role="button" aria-pressed="false" aria-label="Подсветить ${FN[f]} на графике">
-      <div class="top"><span class="name">${FN[f]}</span><span class="pill ${c}">${d.index==null?'н/д':d.index}</span></div>
+      <div class="top"><span class="name">${FN[f]}</span></div>
       <div class="idx ${c}">${d.index==null?'—':d.index}</div>
       <div>${deltaHTML(d.index, pd&&pd.index)}</div>
       ${spark(f)}
@@ -752,9 +761,9 @@ let solo = null;
       : `${n} ${plural} · шаг 30 мин${scope}`;
   }
 
-  /* срез по периоду */
+  /* срез по периоду (максимум — 7 дней, старше история не хранится) */
   const sel = document.getElementById('range');
-  try{ sel.value = localStorage.getItem('fm-range') || '0'; }catch(e){}
+  try{ const v = localStorage.getItem('fm-range'); if (['1','3','7'].includes(v)) sel.value = v; }catch(e){}
   function applyRange(){
     const d = +sel.value;
     try{ localStorage.setItem('fm-range', sel.value); }catch(e){}
@@ -833,6 +842,7 @@ let solo = null;
     solo = solo===f ? null : f;
     syncSel();
     draw();
+    chartOpen();
   };
   fuelsEl.addEventListener('click', e=>{ const c=e.target.closest('.fcard'); if(c) soloAct(c); });
   fuelsEl.addEventListener('keydown', e=>{
@@ -844,7 +854,17 @@ let solo = null;
   window.__soloComposite = ()=>{
     solo = solo==='composite' ? null : 'composite';
     syncSel(); draw();
+    chartOpen();
   };
+
+  /* модальное окно графика: кнопка в шапке, Esc, клик по фону */
+  const chartOv = document.getElementById('chartov');
+  const chartOpen = () => { chartOv.hidden = false; document.body.style.overflow = 'hidden'; };
+  const chartClose = () => { chartOv.hidden = true; document.body.style.overflow = ''; tip.style.display = 'none'; };
+  document.getElementById('chartbtn').addEventListener('click', chartOpen);
+  document.getElementById('chartx').addEventListener('click', chartClose);
+  chartOv.addEventListener('click', e => { if (e.target === chartOv) chartClose(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !chartOv.hidden) chartClose(); });
 
   applyRange(); // первичная отрисовка с учётом сохранённого среза
 })();
@@ -876,14 +896,6 @@ let solo = null;
   tabs.forEach(([tb])=>document.getElementById(tb).addEventListener('click', ()=>activate(tb)));
   const hasD = last.districts && Object.keys(last.districts).length;
   activate(hasD ? 'tab-dists' : 'tab-nets');
-})();
-
-/* блок графика: по умолчанию свёрнут, выбор пользователя запоминается */
-(() => {
-  const cd = document.getElementById('chartdet');
-  if (!cd) return;
-  try{ if (localStorage.getItem('fm-chart-open') === '1') cd.open = true; }catch(e){}
-  cd.addEventListener('toggle', ()=>{ try{ localStorage.setItem('fm-chart-open', cd.open ? '1' : '0'); }catch(e){} });
 })();
 
 /* адреса АЗС — общий хелпер для обеих вкладок (сеть→район→адреса и район→сеть→адреса) */
