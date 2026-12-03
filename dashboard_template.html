@@ -249,7 +249,7 @@ section{border:1px solid var(--border);background:var(--panel)}
   .dnet .stn-list{padding-left:12px}
   /* адрес — во всю ширину, отметки строкой ниже ровно под колонками марок */
   .stn .saddr{grid-column:1/-1}
-  .stn>*:nth-child(2){grid-column:2}
+  .stn>*:nth-child(2){grid-column:1}
   .stn .sst{display:none}
   .fchip .fp{display:none}
 }
@@ -369,16 +369,19 @@ footer p+p{margin-top:6px}
   .seg-btn{min-height:44px;padding:8px 14px;font-size:10px}
   .tbtn{min-height:44px;padding:8px 10px}
   .range{min-height:44px}
-  /* районы и сети — аккордеоны */
+  /* районы и сети — аккордеоны: имя строкой на всю ширину (без переносов
+     по слогам), ячейки марок — под ним ровно по колонкам шапки таблицы */
   .dist-body .db-label{padding-left:16px}
   .dnet{padding-left:16px}
-  .dcols{grid-template-columns:minmax(88px,1.05fr) repeat(5,minmax(0,1fr));gap:5px}
+  .dcols{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
   .fcell{padding:2px}
   .fcell b{font-size:10.5px}
   .fcell small{font-size:8px}
-  .dist summary .d-name{font-size:12px;flex-wrap:wrap;row-gap:2px}
+  .dist summary .d-name{grid-column:1/-1;font-size:12px}
   .d-mob-idx{flex:none;padding-left:6px}
-  .dhead span:nth-child(2),.dhead span:nth-child(3),.dhead span:last-child,
+  /* шапка страницы на мобилке не липкая — таблица липнет к самому верху */
+  .dhead{top:0}
+  .dhead span:nth-child(1),.dhead span:nth-child(2),.dhead span:nth-child(3),.dhead span:last-child,
   .d-idx,.d-delta,.d-azs{display:none}
   .d-mob-idx{display:inline}
   .dhead span:nth-child(n+4){text-align:center}
