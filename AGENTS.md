@@ -1,7 +1,8 @@
 # fuel-monitor — памятка проекта (для ИИ-агента и разработчика)
 
 Дашборд мониторинга наличия топлива по данным gdebenz.ru.
-Прод: https://urfinjus-84.github.io/fuel-monitor/ (GitHub Pages, статика).
+Прод: https://gdebenz-db.ru/ (GitHub Pages, статика; ранее — urfinjus-84.github.io/fuel-monitor).
+Домен задан в `public/CNAME` и в Settings → Pages репозитория.
 Общение с пользователем — на русском.
 
 ## Архитектура
