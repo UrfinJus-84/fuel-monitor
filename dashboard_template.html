@@ -361,9 +361,7 @@ footer p+p{margin-top:6px}
   .fcard .idx{font-size:26px}
   .fcard .spark{height:26px}
   .fcard .meta{font-size:9px}
-  /* график — горизонтальный свайп */
-  .chart-wrap{overflow-x:auto;padding:12px 0 12px 12px}
-  #mainchart{min-width:620px}
+  /* график — вписывается в ширину экрана (viewBox подгоняется в JS) */
   /* тач-цели 44px */
   .chip{min-height:44px;font-size:11px}
   .seg-btn{min-height:44px;padding:8px 14px;font-size:10px}
@@ -516,7 +514,7 @@ footer p+p{margin-top:6px}
     <div class="geo-head">
       <div>
         <div class="geo-title">Графики сводных индексов</div>
-        <div class="geo-sub">динамика за последние 7 дней · клик по легенде скрывает линию · наведение на график — значения</div>
+        <div class="geo-sub">клик по легенде скрывает линию · наведение на график — значения · пунктир — начало суток</div>
       </div>
       <div class="geo-side">
         <button class="citybtn" id="chartx" type="button" style="cursor:pointer">закрыть ✕</button>
@@ -526,9 +524,9 @@ footer p+p{margin-top:6px}
       <div class="legend" id="legend"></div>
       <label class="range-wrap label" for="range">Срез
         <select class="range" id="range">
-          <option value="1">1 день</option>
+          <option value="1" selected>1 день</option>
           <option value="3">3 дня</option>
-          <option value="7" selected>7 дней (неделя)</option>
+          <option value="7">7 дней (неделя)</option>
         </select>
       </label>
     </div>
@@ -675,13 +673,21 @@ const vis = Object.fromEntries(SERIES.map(k=>[k,true]));
 let solo = null;
 (() => {
   const svg = document.getElementById('mainchart'), NS='http://www.w3.org/2000/svg';
-  const W=960, HH=340, L=46, R=14, T=18, B=34;
-  const iw=W-L-R, ih=HH-T-B;
+  const HH=340, L=46, R=14, T=18, B=34;
+  let W=960, iw=W-L-R;   // ширина подгоняется под контейнер — график без горизонтального скролла
+  const ih=HH-T-B;
   let HD = H.slice(); // отображаемый диапазон истории
   let curX = [];      // текущие x-координаты точек (для тултипа)
   const el = (t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
 
+  function fitWidth(){
+    W = Math.max(320, Math.round(svg.clientWidth || 960));
+    iw = W-L-R;
+    svg.setAttribute('viewBox', `0 0 ${W} ${HH}`);
+  }
+
   function draw(){
+    fitWidth();
     svg.innerHTML='';
     const n = HD.length;
     if (!n) return;
@@ -716,9 +722,23 @@ let solo = null;
       if (g>lo && g<hi) svg.appendChild(el('line',{x1:L,y1:Y(g),x2:W-R,y2:Y(g),stroke:col,'stroke-width':1,'stroke-dasharray':'4 4'}));
     });
 
-    /* подписи оси X: формат зависит от охвата среза */
+    /* границы суток (срез 3/7 дней): вертикальный пунктир на каждую полночь по поясу города */
+    if (+sel.value >= 3){
+      const tzms = __TZ_OFF__*60000;
+      [...new Set(HD.map(s=>(s.ts||'').slice(0,10)))].forEach(d=>{
+        const b = Date.parse(d+'T00:00:00Z') - tzms;
+        if (!(b>t0 && b<t1)) return;
+        const x = L + ((b-t0)/span)*iw;
+        svg.appendChild(el('line',{x1:x,y1:T,x2:x,y2:T+ih,style:'stroke:var(--text2)','stroke-width':1,'stroke-dasharray':'3 4',opacity:.55}));
+        const t=el('text',{x:x+4,y:T+10,'font-size':9,style:'fill:var(--text2)','font-family':'JetBrains Mono, monospace'});
+        t.textContent=d.slice(8,10)+'.'+d.slice(5,7); svg.appendChild(t);
+      });
+    }
+
+    /* подписи оси X: формат зависит от охвата среза; на узком экране — только крайние */
     const fmtX = ts => span <= 36*36e5 ? ts.slice(11,16) : (span <= 10*864e5 ? fmtT(ts) : ts.slice(8,10)+'.'+ts.slice(5,7));
-    [0, Math.floor(n/2), n-1].filter((v,i,a)=>n>1&&a.indexOf(v)===i).forEach(i=>{
+    const xIdx = W < 560 ? [0, n-1] : [0, Math.floor(n/2), n-1];
+    xIdx.filter((v,i,a)=>n>1&&a.indexOf(v)===i).forEach(i=>{
       const anch = i===n-1 ? 'end' : (i===0 ? 'start' : 'middle');
       const txp = i===n-1 ? W-R : (i===0 ? L : X(i));
       const t=el('text',{x:txp,y:HH-10,'text-anchor':anch,'font-size':10,style:'fill:var(--text2)','font-family':'JetBrains Mono, monospace'});
@@ -862,12 +882,13 @@ let solo = null;
 
   /* модальное окно графика: кнопка в шапке, Esc, клик по фону */
   const chartOv = document.getElementById('chartov');
-  const chartOpen = () => { chartOv.hidden = false; document.body.style.overflow = 'hidden'; };
+  const chartOpen = () => { chartOv.hidden = false; document.body.style.overflow = 'hidden'; draw(); };
   const chartClose = () => { chartOv.hidden = true; document.body.style.overflow = ''; tip.style.display = 'none'; };
   document.getElementById('chartbtn').addEventListener('click', chartOpen);
   document.getElementById('chartx').addEventListener('click', chartClose);
   chartOv.addEventListener('click', e => { if (e.target === chartOv) chartClose(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !chartOv.hidden) chartClose(); });
+  addEventListener('resize', () => { if (!chartOv.hidden) draw(); });
 
   applyRange(); // первичная отрисовка с учётом сохранённого среза
 })();
