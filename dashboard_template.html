@@ -107,6 +107,11 @@ header{
 .geobtn{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--panel);background:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:9px 22px;cursor:pointer;transition:filter .15s ease}
 .geobtn:hover{filter:brightness(1.12)}
 .geobtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* индикатор состояния геолокации в шапке окна «куда поехать» (клик = определить заново) */
+.geostate{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 10px;cursor:pointer;transition:.15s}
+.geostate::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px}
+.geostate.on{color:var(--ok);border-color:var(--ok);background:color-mix(in oklch, var(--ok) 12%, transparent);box-shadow:0 0 8px color-mix(in oklch, var(--ok) 55%, transparent)}
+.geostate.on::before{animation:pulse 1.5s ease-in-out infinite}
 /* кнопка обновления, если данные старше часа */
 #reloadbtn.stale{color:var(--crit);border-color:var(--crit);font-weight:700;animation:pulse 1.5s ease-in-out infinite}
 .live{
@@ -514,7 +519,7 @@ footer p+p{margin-top:6px}
         <div class="geo-sub" id="geosub">определяем ваше местоположение…</div>
       </div>
       <div class="geo-side">
-        <button class="citybtn" id="georetry" type="button" style="cursor:pointer">↻ геолокация</button>
+        <button class="geostate off" id="georetry" type="button" title="нажмите, чтобы определить местоположение заново">геолокация ВЫКЛ</button>
         <button class="citybtn" id="geox" type="button" style="cursor:pointer">закрыть ✕</button>
       </div>
     </div>
@@ -987,12 +992,24 @@ function addrRows(list){
       listEl.innerHTML = arr.map(s => rowHTML(s, null)).join('') || '<div class="dist-empty">Сейчас нет АЗС со статусом «есть топливо» или «очередь»</div>';
     }
   };
+  const geoSt = document.getElementById('georetry');
+  const setGeo = on => {
+    geoSt.classList.toggle('on', on);
+    geoSt.classList.toggle('off', !on);
+    geoSt.textContent = on ? 'геолокация ВКЛ' : 'геолокация ВЫКЛ';
+  };
+  /* стартовое состояние индикатора — по разрешению браузера, если Permissions API доступен */
+  if (navigator.permissions && navigator.permissions.query){
+    navigator.permissions.query({name:'geolocation'})
+      .then(r => { setGeo(r.state === 'granted'); r.onchange = () => setGeo(r.state === 'granted'); })
+      .catch(() => {});
+  }
   const ask = () => {
     sub.textContent = 'определяем ваше местоположение…';
-    if (!navigator.geolocation){ render(null, null); return; }
+    if (!navigator.geolocation){ setGeo(false); render(null, null); return; }
     navigator.geolocation.getCurrentPosition(
-      p => render(p.coords.latitude, p.coords.longitude),
-      () => render(null, null),
+      p => { setGeo(true); render(p.coords.latitude, p.coords.longitude); },
+      () => { setGeo(false); render(null, null); },
       {enableHighAccuracy: false, timeout: 10000, maximumAge: 120000}
     );
   };
