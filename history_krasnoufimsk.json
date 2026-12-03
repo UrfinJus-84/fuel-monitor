@@ -1563,34 +1563,56 @@
  },
  {
   "ts": "2026-12-03T11:01:34+05:00",
+  "station_index": 100.0,
+  "composite_fuel_index": 100.0,
+  "fuels": {
+   "92": {
+    "index": 100.0
+   },
+   "95": {
+    "index": 100.0
+   },
+   "98": {
+    "index": null
+   },
+   "100": {
+    "index": 100.0
+   },
+   "ДТ": {
+    "index": 100.0
+   }
+  }
+ },
+ {
+  "ts": "2026-12-03T11:31:46+05:00",
   "total_stations": 11,
-  "marked": 3,
-  "marks24": 4,
-  "last_any": "2026-12-03 05:28:32",
+  "marked": 4,
+  "marks24": 6,
+  "last_any": "2026-12-03 05:56:49",
   "status_counts": {
-   "yes": 3,
+   "yes": 4,
    "no": 0,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
   "station_index": 100.0,
-  "composite_fuel_index": 100.0,
+  "composite_fuel_index": 84.6,
   "fuels": {
    "92": {
-    "base": 3,
-    "avail": 3,
+    "base": 4,
+    "avail": 4,
     "queue": 0,
     "empty": 0,
     "index": 100.0,
     "city_total": 6
    },
    "95": {
-    "base": 3,
+    "base": 4,
     "avail": 3,
     "queue": 0,
-    "empty": 0,
-    "index": 100.0,
+    "empty": 1,
+    "index": 75.0,
     "city_total": 6
    },
    "98": {
@@ -1603,15 +1625,15 @@
    },
    "100": {
     "base": 1,
-    "avail": 1,
+    "avail": 0,
     "queue": 0,
-    "empty": 0,
-    "index": 100.0,
+    "empty": 1,
+    "index": 0.0,
     "city_total": 1
    },
    "ДТ": {
-    "base": 3,
-    "avail": 3,
+    "base": 4,
+    "avail": 4,
     "queue": 0,
     "empty": 0,
     "index": 100.0,
@@ -1621,28 +1643,28 @@
   "networks": {
    "Газпромнефть": {
     "total": 5,
-    "marked": 3,
-    "avail": 3,
-    "index": 100.0,
+    "marked": 4,
+    "avail": 4,
+    "index": 84.6,
     "fuels": {
      "92": {
-      "avail": 3,
-      "base": 3,
+      "avail": 4,
+      "base": 4,
       "index": 100.0
      },
      "95": {
       "avail": 3,
-      "base": 3,
-      "index": 100.0
+      "base": 4,
+      "index": 75.0
      },
      "100": {
-      "avail": 1,
+      "avail": 0,
       "base": 1,
-      "index": 100.0
+      "index": 0.0
      },
      "ДТ": {
-      "avail": 3,
-      "base": 3,
+      "avail": 4,
+      "base": 4,
       "index": 100.0
      }
     }
@@ -1687,7 +1709,7 @@
   }
  },
  {
-  "ts": "2026-12-03T11:31:46+05:00",
+  "ts": "2026-12-03T12:00:46+05:00",
   "total_stations": 11,
   "marked": 4,
   "marks24": 6,
