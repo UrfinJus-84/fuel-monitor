@@ -233,6 +233,7 @@ section{border:1px solid var(--border);background:var(--panel)}
 .fchip.no{color:var(--crit);border-color:color-mix(in oklch, var(--crit) 35%, transparent)}
 .fchip i{font-style:normal;opacity:.6;margin-left:3px}
 .stn .sst{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;text-align:right}
+.stn .snav{margin-left:auto;flex:none;font-size:9px;padding:2px 9px}
 .dnet{padding:0}
 .dnet summary{padding:7px 16px 7px 26px}
 .dnet .stn-list{padding-left:26px}
@@ -885,6 +886,22 @@ function stChip(st, f, cls, snapT){
   }
   return `<span class="fchip ${cls}">${nm}${ptxt}</span>`;
 }
+/* открываем Яндекс Навигатор (офиц. URL-схема build_route_on_map);
+   если приложения нет — через ~1,2 с открываем веб-версию Яндекс Карт с тем же маршрутом */
+function naviGo(lat, lon){
+  const app = `yandexnavi://build_route_on_map?lat_to=${lat}&lon_to=${lon}`;
+  const web = `https://yandex.ru/maps/?rtext=~${lat},${lon}&rtt=auto`;
+  let left = false;
+  const onVis = () => { left = true; };
+  document.addEventListener('visibilitychange', onVis, {once: true});
+  const t0 = Date.now();
+  setTimeout(() => {
+    document.removeEventListener('visibilitychange', onVis);
+    if (!left && document.visibilityState === 'visible' && Date.now() - t0 < 3000) window.open(web, '_blank');
+  }, 1200);
+  window.location.href = app;
+}
+
 function addrRows(list){
   if (!list.length) return '';
   const arr = list.slice().sort((a,b)=>((ST_ORD[a.status]??5)-(ST_ORD[b.status]??5)) || a.addr.localeCompare(b.addr,'ru'));
@@ -904,9 +921,15 @@ function addrRows(list){
     }).join('');
     const [lbl, cls] = ST_LBL[st.status] || ['нет отм.',''];
     const q = (st.status==='queue' ? '<span class="qpill">очередь</span>' : '') + (st.conflict ? '<span class="qpill cf">спорно</span>' : '');
-    return `<div class="stn dcols${marked?'':' un'}"><span class="saddr"><span class="sdot" style="background:${cls?`var(--${cls})`:'var(--border)'}"></span><span class="at" title="${st.addr.replace(/"/g,'')}">${st.addr}</span>${q}</span>${cells}<span class="sst ${cls}">${lbl}</span></div>`;
+    const nav = st.pos ? `<button class="ggo snav" type="button" data-lat="${st.pos[0]}" data-lon="${st.pos[1]}" title="маршрут в Яндекс Навигаторе">Навигатор&nbsp;→</button>` : '';
+    return `<div class="stn dcols${marked?'':' un'}"><span class="saddr"><span class="sdot" style="background:${cls?`var(--${cls})`:'var(--border)'}"></span><span class="at" title="${st.addr.replace(/"/g,'')}">${st.addr}</span>${q}${nav}</span>${cells}<span class="sst ${cls}">${lbl}</span></div>`;
   }).join('');
 }
+/* кнопка «Навигатор» в строках адресов (оба разреза) — делегирование */
+document.addEventListener('click', e=>{
+  const b = e.target.closest('.snav');
+  if (b) naviGo(b.dataset.lat, b.dataset.lon);
+});
 
 /* геолокация: окно «куда поехать за бензином» — ближайшие АЗС со статусом «есть» */
 (() => {
@@ -934,21 +957,6 @@ function addrRows(list){
     const cmts = (st.comments || []).map(c =>
       `<span class="gcm"><b>${esc(c.t || '—')}</b> · ${esc(c.d)}</span>`).join('');
     return `<div class="gst">${dHtml}<span class="gmain"><span class="gnet">${st.net}${qHtml}</span><span class="gaddr">${st.addr}</span>${cmts}</span><span class="gside"><span class="gfl">${chips}</span><button class="ggo" type="button" data-lat="${st.pos[0]}" data-lon="${st.pos[1]}">Навигатор&nbsp;→</button></span></div>`;
-  };
-  /* открываем Яндекс Навигатор (офиц. URL-схема build_route_on_map);
-     если приложения нет — через ~1,2 с открываем веб-версию Яндекс Карт с тем же маршрутом */
-  const naviGo = (lat, lon) => {
-    const app = `yandexnavi://build_route_on_map?lat_to=${lat}&lon_to=${lon}`;
-    const web = `https://yandex.ru/maps/?rtext=~${lat},${lon}&rtt=auto`;
-    let left = false;
-    const onVis = () => { left = true; };
-    document.addEventListener('visibilitychange', onVis, {once: true});
-    const t0 = Date.now();
-    setTimeout(() => {
-      document.removeEventListener('visibilitychange', onVis);
-      if (!left && document.visibilityState === 'visible' && Date.now() - t0 < 3000) window.open(web, '_blank');
-    }, 1200);
-    window.location.href = app;
   };
   listEl.addEventListener('click', e => {
     const b = e.target.closest('.ggo');
