@@ -39,7 +39,11 @@ jobs:
           git config user.email "fuel-monitor-bot@users.noreply.github.com"
           git add history*.json station_districts*.json
           git diff --cached --quiet || git commit -m "Снимок $(date -u +'%Y-%m-%d %H:%M UTC')"
-          git push
+          # если за время сбора в main попал коммит от другого запуска
+          # (ручной + плановый столкнулись) — подтягиваем его и пробуем ещё раз;
+          # -X theirs: при конфликте правок в history*.json остаётся версия из main,
+          # наш снимок просто соберётся заново через 30 минут
+          git push || { git fetch origin main && git rebase -X theirs origin/main && git push; }
 
       - name: Упаковка сайта
         uses: actions/upload-pages-artifact@v3

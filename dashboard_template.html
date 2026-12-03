@@ -297,6 +297,7 @@ section{border:1px solid var(--border);background:var(--panel)}
 .qpill,.gq{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:1px 7px;margin-left:8px;white-space:nowrap;vertical-align:1px}
 .qpill,.gq.warn{color:var(--warn);border:1px solid var(--warn)}
 .gq.ok{color:var(--ok);border:1px solid color-mix(in oklch, var(--ok) 55%, transparent)}
+.qpill.cf,.gq.cf{color:var(--crit);border:1px dashed var(--crit)}
 /* последние отметки водителей под адресом в гео-окне */
 .gcm{display:block;font-family:var(--mono);font-size:10px;line-height:1.55;color:var(--text2);margin-top:1px}
 .gcm b{color:var(--text);font-weight:700}
@@ -518,7 +519,7 @@ footer p+p{margin-top:6px}
       </div>
     </div>
     <div class="geo-list" id="geolist"></div>
-    <div class="geo-foot">АЗС со статусом «есть топливо» или «очередь» и отметками по маркам · под адресом — последние комментарии водителей с датой (для решения «ехать / не ехать») · «навигатор» открывает Яндекс Навигатор с маршрутом от вашей точки (если приложения нет — Яндекс Карты в браузере)</div>
+    <div class="geo-foot">АЗС со статусом «есть топливо» или «очередь» и отметками по маркам · под адресом — «спорно» — свежие отметки противоречат друг другу, читайте комментарии · под адресом — последние комментарии водителей с датой (для решения «ехать / не ехать») · «навигатор» открывает Яндекс Навигатор с маршрутом от вашей точки (если приложения нет — Яндекс Карты в браузере)</div>
   </div>
 </div>
 <script>
@@ -917,7 +918,7 @@ function addrRows(list){
       return `<span class="sfc">${c}</span>`;
     }).join('');
     const [lbl, cls] = ST_LBL[st.status] || ['нет отм.',''];
-    const q = st.status==='queue' ? '<span class="qpill">очередь</span>' : '';
+    const q = (st.status==='queue' ? '<span class="qpill">очередь</span>' : '') + (st.conflict ? '<span class="qpill cf">спорно</span>' : '');
     return `<div class="stn dcols${marked?'':' un'}"><span class="saddr"><span class="sdot" style="background:${cls?`var(--${cls})`:'var(--border)'}"></span><span class="at" title="${st.addr.replace(/"/g,'')}">${st.addr}</span>${q}</span>${cells}<span class="sst ${cls}">${lbl}</span></div>`;
   }).join('');
 }
@@ -943,7 +944,7 @@ function addrRows(list){
       return '';
     }).join('');
     const dHtml = dist == null ? '<span class="gdist none">—</span>' : `<span class="gdist">${fmtD(dist)}</span>`;
-    const qHtml = st.status === 'queue' ? '<span class="gq warn">очередь</span>' : '<span class="gq ok">без очереди</span>';
+    const qHtml = (st.status === 'queue' ? '<span class="gq warn">очередь</span>' : '<span class="gq ok">без очереди</span>') + (st.conflict ? '<span class="gq cf">спорно</span>' : '');
     /* последние 2 отметки водителей с датой — если сборщик их привёз */
     const cmts = (st.comments || []).map(c =>
       `<span class="gcm"><b>${esc(c.t || '—')}</b> · ${esc(c.d)}</span>`).join('');

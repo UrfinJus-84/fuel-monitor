@@ -324,17 +324,35 @@ def collect_city(cfg):
             "catalog": [f for f in FUELS if f in cat],
             "prices": pr,
             "comments": [],
+            # «спорно»: отметки водителей противоречат друг другу
+            # (в /api/stations поле conflict = конфликтующий статус или None)
+            "conflict": bool(s.get("conflict")),
         })
-    # Последние 2 текстовых комментария водителей (вкладка «Комментарии»
-    # в карточке АЗС на gdebenz) — для станций, попадающих в окно
-    # «Заправиться» (статус «есть»/«очередь» + есть информация по маркам).
-    # Это живые реплики людей («Только дизель», «Всё есть, но очередь») —
-    # помогают решить, ехать ли, когда отметки противоречат друг другу.
+    # Для станций-кандидатов в окно «Заправиться» (статус «есть»/«очередь» +
+    # есть информация по маркам) делаем два параллельных запроса:
+    #  1) карточка АЗС /api/comments/<osm_id> — самый свежий статус, тот, что
+    #     видно на сайте gdebenz. Список /api/stations переключает статус с
+    #     инерцией (набирается «вес» подтверждений), поэтому может отставать
+    #     от карточки на час и больше. Если карточка расходится со списком —
+    #     доверяем карточке (иначе покажем «есть» там, где сайт уже «нет»);
+    #  2) последние 2 текстовых комментария водителей (вкладка «Комментарии»
+    #     в карточке АЗС) — живые реплики («Только дизель», «Всё есть, но
+    #     очередь»), помогают решить, ехать ли, когда отметки противоречат.
     # Опрос параллельный (пачками по 5), время API — UTC, переводим в пояс
-    # города. Сбой по отдельной АЗС не роняет сборку: у неё просто не будет
-    # комментариев.
+    # города. Сбой по отдельной АЗС не роняет сборку.
     from concurrent.futures import ThreadPoolExecutor
     tz_city = timezone(timedelta(hours=cfg.get("tz", 5)))
+
+    def fetch_card(oid):
+        try:
+            d = get(f"{BASE}/api/comments/{oid}")
+            return {
+                "status": str(d.get("status") or ""),
+                "fuels": norm_fuels(d.get("fuelsNow")),
+                "conflict": bool(d.get("freshConflict")),
+            }
+        except Exception:
+            return None
 
     def fetch_chat(oid):
         try:
@@ -363,12 +381,29 @@ def collect_city(cfg):
 
     cands = [st for st in stations_out
              if st["status"] in ("yes", "queue") and (st["fuels"] or st["catalog"])]
+
+    def job(st):
+        return fetch_card(st["oid"]), fetch_chat(st["oid"])
+
     with ThreadPoolExecutor(max_workers=5) as ex:
-        for st, cmts in zip(cands, ex.map(lambda s: fetch_chat(s["oid"]), cands)):
+        for st, (card, cmts) in zip(cands, ex.map(job, cands)):
             st["comments"] = cmts
+            if card:
+                cst = card["status"]
+                if cst in marked_statuses and cst != st["status"]:
+                    # карточка свежее списка — выравниваемся по ней
+                    st["status"] = cst
+                    if card["fuels"]:
+                        st["fuels"] = [f for f in FUELS if f in card["fuels"]]
+                    elif cst not in ("yes", "queue"):
+                        st["fuels"] = []
+                    st["conflict"] = True
+                if card["conflict"]:
+                    st["conflict"] = True
+    n_fix = sum(1 for st in stations_out if st.get("conflict"))
     n_cmts = sum(1 for st in cands if st["comments"])
-    if n_cmts:
-        print(f"  comments fetched for {n_cmts} stations", flush=True)
+    if n_cmts or n_fix:
+        print(f"  comments fetched for {n_cmts} stations, conflict marks: {n_fix}", flush=True)
     # дедупликация дублей одной АЗС из OSM (node+way) по паре сеть+адрес:
     # статус предпочитаем отмеченный, марки объединяем, цены — посвежее
     merged, morder = {}, []
@@ -390,12 +425,15 @@ def collect_city(cfg):
             old["addr"] = st["addr"]
         if not old.get("pos") and st.get("pos"):
             old["pos"] = st["pos"]
+        old["conflict"] = bool(old.get("conflict") or st.get("conflict"))
         cm = (old.get("comments") or []) + (st.get("comments") or [])
         old["comments"] = sorted(cm, key=lambda c: c.get("_u") or "", reverse=True)[:2]
     stations_out = [merged[k] for k in morder]
     # служебные поля в снимок не выгружаем
     for st in stations_out:
         st.pop("oid", None)
+        if not st.get("conflict"):
+            st.pop("conflict", None)
         for c in st.get("comments") or []:
             c.pop("_u", None)
         if not st["comments"]:
