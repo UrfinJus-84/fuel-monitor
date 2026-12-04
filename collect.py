@@ -75,11 +75,19 @@ def _dist_to_ring_km(lat, lon, ring):
     return best
 
 
+def in_city_bounds(cfg, lat, lon):
+    """Точка в пределах городской черты (полигон + буфер). Полигона нет — True."""
+    rings = CITY_BOUNDS.get(cfg["key"])
+    if not rings:
+        return True
+    return any(_in_ring(lat, lon, r) or _dist_to_ring_km(lat, lon, r) <= BOUNDS_BUFFER_KM
+               for r in rings)
+
+
 def filter_by_bounds(cfg, stations):
     """Отсекает АЗС вне границы города по полигону из city_bounds.json.
     Станции без координат не отбрасываем (не можем проверить — оставляем)."""
-    rings = CITY_BOUNDS.get(cfg["key"])
-    if not cfg.get("bounds_filter") or not rings:
+    if not cfg.get("bounds_filter"):
         return stations
     kept = []
     for s in stations:
@@ -88,8 +96,7 @@ def filter_by_bounds(cfg, stations):
         except (TypeError, ValueError):
             kept.append(s)
             continue
-        if any(_in_ring(lat, lon, r) or _dist_to_ring_km(lat, lon, r) <= BOUNDS_BUFFER_KM
-               for r in rings):
+        if in_city_bounds(cfg, lat, lon):
             kept.append(s)
     dropped = len(stations) - len(kept)
     if dropped:
@@ -393,6 +400,10 @@ def collect_city(cfg):
             # (в /api/stations поле conflict = конфликтующий статус или None)
             "conflict": bool(s.get("conflict")),
         })
+        # вне городской черты (полигон OSM): в таблице остаётся,
+        # но фронт не предложит её в окне «Заправиться»
+        if s.get("lat") and s.get("lon") and not in_city_bounds(cfg, float(s["lat"]), float(s["lon"])):
+            stations_out[-1]["oob"] = True
     # Для станций-кандидатов в окно «Заправиться» (статус «есть»/«очередь» +
     # есть информация по маркам) делаем два параллельных запроса:
     #  1) карточка АЗС /api/comments/<osm_id> — самый свежий статус, тот, что
@@ -444,6 +455,9 @@ def collect_city(cfg):
         except Exception:
             return []
 
+    n_oob = sum(1 for st in stations_out if st.get("oob"))
+    if n_oob:
+        print(f"  out-of-bounds [{cfg['key']}]: {n_oob} АЗС вне черты (исключены из «Заправиться»)", flush=True)
     cands = [st for st in stations_out
              if st["status"] in ("yes", "queue") and (st["fuels"] or st["catalog"])]
 
@@ -490,6 +504,9 @@ def collect_city(cfg):
             old["addr"] = st["addr"]
         if not old.get("pos") and st.get("pos"):
             old["pos"] = st["pos"]
+        old["oob"] = bool(old.get("oob") and st.get("oob"))
+        if not old["oob"]:
+            old.pop("oob", None)
         old["conflict"] = bool(old.get("conflict") or st.get("conflict"))
         cm = (old.get("comments") or []) + (st.get("comments") or [])
         old["comments"] = sorted(cm, key=lambda c: c.get("_u") or "", reverse=True)[:2]

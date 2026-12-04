@@ -942,7 +942,13 @@ document.addEventListener('click', e=>{
     return 2*R*Math.asin(Math.sqrt(h)); };
   const fmtD = m => m < 1000 ? (Math.round(m/50)*50 || 50)+' м' : (m/1000).toFixed(1).replace('.',',')+' км';
   /* в рекомендации — АЗС со статусом «есть» или «очередь» и с информацией по маркам */
-  const okStations = () => ST_LIST.filter(s => (s.status === 'yes' || s.status === 'queue') && s.pos && (s.fuels.length || (s.catalog||[]).length));
+  // кандидаты «Заправиться»: без пригородных АЗС (oob — за чертой города);
+  // если рядом только пригород (пользователь сам за городом) — показываем всех
+  const okStations = () => {
+    const base = ST_LIST.filter(s => (s.status === 'yes' || s.status === 'queue') && s.pos && (s.fuels.length || (s.catalog||[]).length));
+    const inb = base.filter(s => !s.oob);
+    return inb.length ? inb : base;
+  };
   const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const rowHTML = (st, dist) => {
     const eff = st.fuels.length ? st.fuels : (st.catalog||[]);
