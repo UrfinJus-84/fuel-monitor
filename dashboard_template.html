@@ -115,6 +115,7 @@ header{
 /* выпадающий список городов в шапке */
 .citysel{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 8px;margin-top:6px;cursor:pointer}
 .citysel:hover{color:var(--accent);border-color:var(--accent)}
+.citynote{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--warn,#c90);margin-top:9px;margin-left:6px}
 /* модальное окно графика — шире стандартного */
 .chart-win{width:min(1000px,100%)}
 /* кнопка обновления, если данные старше часа */
@@ -533,6 +534,53 @@ footer p+p{margin-top:6px}
 </div>
 <script>
 const DATA = __DATA_JSON__;
+const CITY_LIST = __CITIES_JSON__;
+const CITY_KEY = '__CITY_KEY__';
+
+/* Автоопределение города при входе: если геолокация уже разрешена — точные
+   координаты без запроса; иначе грубо по IP (ipwho.is). Найден свой город —
+   переходим на его страницу (ручной выбор города это отменяет); до ближайшего
+   города > 60 км — плашка «Ваш город не добавлен на сервис» у селектора. */
+(function detectCity(){
+  const havKm = (la, lo, c) => {
+    const R = 6371, dLa = (c.lat - la) * Math.PI/180, dLo = (c.lon - lo) * Math.PI/180;
+    const a = Math.sin(dLa/2)**2 + Math.cos(la*Math.PI/180) * Math.cos(c.lat*Math.PI/180) * Math.sin(dLo/2)**2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  };
+  const apply = (la, lo) => {
+    let best = null;
+    for (const c of CITY_LIST){
+      const d = havKm(la, lo, c);
+      if (!best || d < best.d) best = {key: c.key, out: c.out, d};
+    }
+    if (!best) return;
+    if (best.d <= 60){
+      if (best.key !== CITY_KEY){
+        let manual = null;
+        try { manual = localStorage.getItem('fm-city-manual'); } catch(e) {}
+        if (!manual) location.replace(best.out);
+      }
+    } else {
+      const note = document.getElementById('citynote');
+      if (note){ note.textContent = 'Ваш город не добавлен на сервис'; note.hidden = false; }
+    }
+  };
+  const ipFallback = () => {
+    fetch('https://ipwho.is/', {signal: AbortSignal.timeout(4000)})
+      .then(r => r.json())
+      .then(d => { if (d && d.success !== false && d.latitude != null) apply(+d.latitude, +d.longitude); })
+      .catch(() => {});
+  };
+  if (navigator.permissions && navigator.geolocation){
+    navigator.permissions.query({name: 'geolocation'}).then(p => {
+      if (p.state === 'granted'){
+        navigator.geolocation.getCurrentPosition(
+          r => apply(r.coords.latitude, r.coords.longitude), ipFallback, {timeout: 5000});
+      } else ipFallback();
+    }).catch(ipFallback);
+  } else ipFallback();
+})();
+
 const H = DATA.history, FN = DATA.fuelNames, FO = DATA.fuelOrder;
 const last = H[H.length-1], prev = H.length>1 ? H[H.length-2] : null;
 

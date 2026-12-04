@@ -42,6 +42,17 @@ if os.path.exists(_cb_path):
 
 BOUNDS_BUFFER_KM = 0.5  # буфер вокруг границы: погрешность полигона + АЗС на самой черте
 
+# Границы районов городов из OSM (генерируются fetch_district_bounds.py).
+# Если город есть в файле и у него нет микрорайонных правил (micro_special/
+# micro2dist), районы определяются локально точкой в полигоне — без
+# BigDataCloud/Photon (внешние геокодеры бывает лежат — 04.12.2026 BDC
+# висел по 30 с на запрос). Города с микрорайонными правилами (ЕКБ)
+# остаются на геокодерном пути с кэшем.
+DISTRICT_BOUNDS = {}
+_db_path = os.path.join(HERE, "district_bounds.json")
+if os.path.exists(_db_path):
+    DISTRICT_BOUNDS = json.load(open(_db_path, encoding="utf-8"))
+
 
 def _in_ring(lat, lon, ring):
     """Точка внутри кольца полигона (ray casting); ring — [[lat, lon], ...]."""
@@ -111,7 +122,7 @@ def _bdc_district(lat, lon, cfg):
     url = (f"https://api.bigdatacloud.net/data/reverse-geocode-client"
            f"?latitude={lat}&longitude={lon}&localityLanguage=ru")
     req = urllib.request.Request(url, headers={"User-Agent": "fuel-monitor/1.0"})
-    d = json.load(urllib.request.urlopen(req, timeout=30))
+    d = json.load(urllib.request.urlopen(req, timeout=10))
     loc = d.get("locality") or ""
     loc = re.sub(r"\s*\([^)]*\)\s*$", "", loc)          # «Кузнецкий район (Новокузнецк)» → «Кузнецкий район»
     loc = cfg.get("district_aliases", {}).get(loc, loc)  # вариант написания BDC → официальное название
@@ -126,7 +137,7 @@ def _photon_micro(lat, lon):
     """Самый частый микрорайон среди ближайших объектов Photon."""
     url = f"https://photon.komoot.io/reverse?lat={lat}&lon={lon}&limit=25"
     req = urllib.request.Request(url, headers={"User-Agent": "fuel-monitor/1.0"})
-    feats = json.load(urllib.request.urlopen(req, timeout=30)).get("features", [])
+    feats = json.load(urllib.request.urlopen(req, timeout=10)).get("features", [])
     from collections import Counter
     votes = Counter((f.get("properties") or {}).get("district") for f in feats)
     votes.pop(None, None)
@@ -134,9 +145,28 @@ def _photon_micro(lat, lon):
 
 
 def classify_districts(cfg, stations):
-    """Район города для каждой АЗС: BDC (район) + Photon (микрорайон как fallback).
-    Кэш {osm_id: {"d": район или "", "n": неудачи}}; "" после 3 попыток = пригород."""
+    """Район города для каждой АЗС. Два пути:
+    1) если для города есть OSM-полигоны районов (district_bounds.json) и нет
+       микрорайонных правил — локально, точкой в полигоне, без сети;
+    2) иначе — геокодеры BDC (район) + Photon (микрорайон как fallback) с кэшем
+       {osm_id: {"d": район или "", "n": неудачи}}; "" после 3 попыток = пригород."""
     import time
+    d_bounds = DISTRICT_BOUNDS.get(cfg["key"]) if cfg.get("district_poly") else None
+    if d_bounds:
+        dist_map = {}
+        for s in stations:
+            d = ""
+            if s.get("lat") and s.get("lon"):
+                lat, lon = float(s["lat"]), float(s["lon"])
+                for name, rings in d_bounds.items():
+                    if any(_in_ring(lat, lon, r) for r in rings):
+                        d = name
+                        break
+            dist_map[str(s["osm_id"])] = d
+        n_out = sum(1 for v in dist_map.values() if not v)
+        if n_out:
+            print(f"  districts by polygons [{cfg['key']}]: вне районов {n_out} (Пригород)", flush=True)
+        return dist_map
     cache_file = os.path.join(HERE, cfg["district_cache"])
     micro_special = cfg.get("micro_special") or set()
     micro2dist = cfg.get("micro2dist") or {}

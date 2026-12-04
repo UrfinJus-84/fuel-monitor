@@ -41,13 +41,23 @@ def level(idx):
 
 
 def city_switcher(active_key):
-    """Выпадающий список городов в шапке; переход — по onchange."""
+    """Выпадающий список городов в шапке (по алфавиту); переход — по onchange.
+    Ручной выбор запоминается: автоподбор города по гео/IP его не перебивает."""
     opts = []
-    for c in CITIES:
+    for c in sorted(CITIES, key=lambda c: c["name"]):
         sel = " selected" if c["key"] == active_key else ""
         opts.append(f'<option value="{c["out"]}"{sel}>{c["name"]}</option>')
     return ('<select class="citysel" aria-label="Выбор города" '
-            f'onchange="if(this.value)location.href=this.value">{"".join(opts)}</select>')
+            'onchange="try{localStorage.setItem(\'fm-city-manual\',\'1\')}catch(e){};'
+            f'if(this.value)location.href=this.value">{"".join(opts)}</select>'
+            '<span class="citynote" id="citynote" hidden></span>')
+
+
+def cities_json():
+    """Компактный список городов для автоопределения на фронте."""
+    return json.dumps([{"key": c["key"], "name": c["name"], "lat": c["lat"],
+                        "lon": c["lon"], "out": c["out"]} for c in CITIES],
+                      ensure_ascii=False)
 
 
 def build(cfg, tpl):
@@ -100,6 +110,8 @@ def build(cfg, tpl):
             .replace("__TICKER__", ticker)
             .replace("__CITY__", cfg["name"])
             .replace("__CITY_SWITCHER__", city_switcher(cfg["key"]))
+            .replace("__CITIES_JSON__", cities_json())
+            .replace("__CITY_KEY__", cfg["key"])
             .replace("__TZ_LBL__", cfg["tz_lbl"])
             .replace("__TZ_OFF__", str(cfg["tz_off"]))
             .replace("__PAUSE_S__", str(cfg["pause"][0]))
