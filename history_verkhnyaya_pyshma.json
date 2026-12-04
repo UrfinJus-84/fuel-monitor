@@ -1695,35 +1695,57 @@
  },
  {
   "ts": "2026-12-04T04:00:52+05:00",
-  "total_stations": 26,
-  "marked": 16,
-  "marks24": 815,
-  "last_any": "2026-12-03 22:58:12",
-  "status_counts": {
-   "yes": 11,
-   "no": 5,
-   "queue": 0,
-   "low": 0,
-   "limit": 0
-  },
   "station_index": 68.8,
   "composite_fuel_index": 43.3,
   "fuels": {
    "92": {
+    "index": 63.6
+   },
+   "95": {
+    "index": 37.5
+   },
+   "98": {
+    "index": 0.0
+   },
+   "100": {
+    "index": 0.0
+   },
+   "ДТ": {
+    "index": 42.9
+   }
+  }
+ },
+ {
+  "ts": "2026-12-04T04:30:47+05:00",
+  "total_stations": 26,
+  "marked": 16,
+  "marks24": 771,
+  "last_any": "2026-12-03 23:27:28",
+  "status_counts": {
+   "yes": 12,
+   "no": 4,
+   "queue": 0,
+   "low": 0,
+   "limit": 0
+  },
+  "station_index": 75.0,
+  "composite_fuel_index": 48.3,
+  "fuels": {
+   "92": {
     "base": 11,
-    "avail": 7,
+    "avail": 8,
     "queue": 0,
-    "empty": 4,
-    "index": 63.6,
+    "empty": 3,
+    "index": 72.7,
     "city_total": 15
    },
    "95": {
-    "base": 8,
+    "base": 7,
     "avail": 3,
     "queue": 0,
-    "empty": 5,
-    "index": 37.5,
-    "city_total": 12
+    "empty": 4,
+    "index": 42.9,
+    "city_total": 11
    },
    "98": {
     "base": 1,
@@ -1754,18 +1776,18 @@
    "Газпромнефть": {
     "total": 5,
     "marked": 4,
-    "avail": 3,
-    "index": 41.7,
+    "avail": 4,
+    "index": 54.5,
     "fuels": {
      "92": {
-      "avail": 3,
+      "avail": 4,
       "base": 4,
-      "index": 75.0
+      "index": 100.0
      },
      "95": {
       "avail": 2,
-      "base": 4,
-      "index": 50.0
+      "base": 3,
+      "index": 66.7
      },
      "98": {
       "avail": 0,
@@ -1874,27 +1896,27 @@
   }
  },
  {
-  "ts": "2026-12-04T04:30:47+05:00",
+  "ts": "2026-12-04T05:00:55+05:00",
   "total_stations": 26,
   "marked": 16,
-  "marks24": 771,
-  "last_any": "2026-12-03 23:27:28",
+  "marks24": 727,
+  "last_any": "2026-12-04 00:00:02",
   "status_counts": {
-   "yes": 12,
-   "no": 4,
+   "yes": 11,
+   "no": 5,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
-  "station_index": 75.0,
-  "composite_fuel_index": 48.3,
+  "station_index": 68.8,
+  "composite_fuel_index": 44.8,
   "fuels": {
    "92": {
     "base": 11,
-    "avail": 8,
+    "avail": 7,
     "queue": 0,
-    "empty": 3,
-    "index": 72.7,
+    "empty": 4,
+    "index": 63.6,
     "city_total": 15
    },
    "95": {
@@ -1934,13 +1956,13 @@
    "Газпромнефть": {
     "total": 5,
     "marked": 4,
-    "avail": 4,
-    "index": 54.5,
+    "avail": 3,
+    "index": 45.5,
     "fuels": {
      "92": {
-      "avail": 4,
+      "avail": 3,
       "base": 4,
-      "index": 100.0
+      "index": 75.0
      },
      "95": {
       "avail": 2,
@@ -2164,8 +2186,7 @@
       "d": "𝓐𝓵𝓮𝓴𝓼𝓪: Есть только Дт. Очереди нет.",
       "t": "03.12 20:13"
      }
-    ],
-    "conflict": true
+    ]
    },
    {
     "net": "Лукойл",
@@ -2441,10 +2462,8 @@
      56.95661,
      60.61145
     ],
-    "status": "yes",
-    "fuels": [
-     "92"
-    ],
+    "status": "no",
+    "fuels": [],
     "catalog": [
      "92",
      "95",
@@ -2471,18 +2490,7 @@
       83.62,
       "2026-12-01"
      ]
-    },
-    "comments": [
-     {
-      "d": "Дашуля: как обстановка, есть бенз 95?",
-      "t": "03.12 11:21"
-     },
-     {
-      "d": "Павел Ш.: 5 и 6 колонка только 92 и ДТ, 95г не работает",
-      "t": "03.12 08:29"
-     }
-    ],
-    "conflict": true
+    }
    },
    {
     "net": "Прочие",
