@@ -548,23 +548,38 @@ const CITY_KEY = '__CITY_KEY__';
     const a = Math.sin(dLa/2)**2 + Math.cos(la*Math.PI/180) * Math.cos(c.lat*Math.PI/180) * Math.sin(dLo/2)**2;
     return 2 * R * Math.asin(Math.sqrt(a));
   };
-  const apply = (la, lo) => {
+  const apply = (la, lo, opts) => {
+    opts = opts || {};
     let best = null;
     for (const c of CITY_LIST){
       const d = havKm(la, lo, c);
       if (!best || d < best.d) best = {key: c.key, out: c.out, d};
     }
     if (!best) return;
+    const note = document.getElementById('citynote');
+    const btn = document.getElementById('citygeo');
     if (best.d <= 60){
       if (best.key !== CITY_KEY){
+        // ручной выбор города перебивает автоподбор, но только сутки;
+        // тап по «определить по геолокации» (force) — важнее
         let manual = null;
-        try { manual = localStorage.getItem('fm-city-manual'); } catch(e) {}
-        if (!manual) location.replace(best.out);
+        try {
+          const m = localStorage.getItem('fm-city-manual');
+          if (m && Date.now() - +m < 86400000) manual = m;
+        } catch(e) {}
+        if (!manual || opts.force) location.replace(best.out);
+      } else {
+        // IP ошибся, а точная геолокация подтвердила город — прячем плашку
+        if (note) note.hidden = true;
+        if (btn) btn.hidden = true;
       }
     } else {
-      const note = document.getElementById('citynote');
-      if (note){ note.textContent = 'Ваш город не добавлен на сервис'; note.hidden = false; }
-      const btn = document.getElementById('citygeo');
+      if (note){
+        note.textContent = opts.city
+          ? `Ваш город (${opts.city}) не добавлен на сервис`
+          : 'Ваш город не добавлен на сервис';
+        note.hidden = false;
+      }
       if (btn) btn.hidden = false;
     }
   };
@@ -573,14 +588,14 @@ const CITY_KEY = '__CITY_KEY__';
     if (!navigator.geolocation) return;
     btn.textContent = 'определяем…';
     navigator.geolocation.getCurrentPosition(
-      r => { btn.textContent = 'определить по геолокации'; apply(r.coords.latitude, r.coords.longitude); },
-      () => { btn.textContent = 'геолокация недоступна'; },
+      r => { btn.textContent = 'определить по геолокации'; apply(r.coords.latitude, r.coords.longitude, {force: true}); },
+      () => { btn.textContent = 'геолокация недоступна — откройте сайт в Safari/Chrome'; },
       {timeout: 8000});
   });
   const ipFallback = () => {
     fetch('https://ipwho.is/', {signal: AbortSignal.timeout(4000)})
       .then(r => r.json())
-      .then(d => { if (d && d.success !== false && d.latitude != null) apply(+d.latitude, +d.longitude); })
+      .then(d => { if (d && d.success !== false && d.latitude != null) apply(+d.latitude, +d.longitude, {city: d.city}); })
       .catch(() => {});
   };
   if (navigator.permissions && navigator.geolocation){

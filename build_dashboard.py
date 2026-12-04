@@ -48,7 +48,7 @@ def city_switcher(active_key):
         sel = " selected" if c["key"] == active_key else ""
         opts.append(f'<option value="{c["out"]}"{sel}>{c["name"]}</option>')
     return ('<select class="citysel" aria-label="Выбор города" '
-            'onchange="try{localStorage.setItem(\'fm-city-manual\',\'1\')}catch(e){};'
+            'onchange="try{localStorage.setItem(\'fm-city-manual\',Date.now())}catch(e){};'
             f'if(this.value)location.href=this.value">{"".join(opts)}</select>'
             '<span class="citynote" id="citynote" hidden></span>'
             '<button class="citygeo" id="citygeo" type="button" hidden>'
