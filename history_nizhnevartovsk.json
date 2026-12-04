@@ -155,6 +155,28 @@
  },
  {
   "ts": "2026-12-04T16:32:18+05:00",
+  "station_index": 100.0,
+  "composite_fuel_index": 85.2,
+  "fuels": {
+   "92": {
+    "index": 100.0
+   },
+   "95": {
+    "index": 75.0
+   },
+   "98": {
+    "index": null
+   },
+   "100": {
+    "index": 0.0
+   },
+   "ДТ": {
+    "index": 100.0
+   }
+  }
+ },
+ {
+  "ts": "2026-12-04T17:03:24+05:00",
   "total_stations": 49,
   "marked": 9,
   "marks24": 10,
@@ -167,7 +189,7 @@
    "limit": 0
   },
   "station_index": 100.0,
-  "composite_fuel_index": 85.2,
+  "composite_fuel_index": 80.8,
   "fuels": {
    "92": {
     "base": 8,
@@ -179,11 +201,11 @@
    },
    "95": {
     "base": 8,
-    "avail": 6,
+    "avail": 5,
     "queue": 0,
-    "empty": 2,
-    "index": 75.0,
-    "city_total": 34
+    "empty": 3,
+    "index": 62.5,
+    "city_total": 35
    },
    "98": {
     "base": 0,
@@ -202,8 +224,8 @@
     "city_total": 4
    },
    "ДТ": {
-    "base": 9,
-    "avail": 9,
+    "base": 8,
+    "avail": 8,
     "queue": 0,
     "empty": 0,
     "index": 100.0,
@@ -238,7 +260,7 @@
     "total": 4,
     "marked": 2,
     "avail": 2,
-    "index": 71.4,
+    "index": 57.1,
     "fuels": {
      "92": {
       "avail": 2,
@@ -246,9 +268,9 @@
       "index": 100.0
      },
      "95": {
-      "avail": 1,
+      "avail": 0,
       "base": 2,
-      "index": 50.0
+      "index": 0.0
      },
      "100": {
       "avail": 0,
@@ -295,24 +317,39 @@
     "marked": 1,
     "avail": 1,
     "index": 100.0,
-    "fuels": {
-     "ДТ": {
-      "avail": 1,
-      "base": 1,
-      "index": 100.0
-     }
-    }
+    "fuels": {}
    }
   },
   "districts": {},
-  "prices_med": {}
+  "prices_med": {
+   "92": {
+    "med": 68.92,
+    "n": 20
+   },
+   "95": {
+    "med": 73.0,
+    "n": 20
+   },
+   "98": {
+    "med": 70.19,
+    "n": 2
+   },
+   "100": {
+    "med": 99.05,
+    "n": 6
+   },
+   "ДТ": {
+    "med": 88.25,
+    "n": 22
+   }
+  }
  },
  {
-  "ts": "2026-12-04T17:03:24+05:00",
+  "ts": "2026-12-04T17:33:07+05:00",
   "total_stations": 49,
   "marked": 9,
   "marks24": 10,
-  "last_any": "2026-12-04 10:58:09",
+  "last_any": "2026-12-04 11:52:19",
   "status_counts": {
    "yes": 9,
    "no": 0,
