@@ -331,6 +331,28 @@
  },
  {
   "ts": "2026-12-04T22:35:46+07:00",
+  "station_index": 100.0,
+  "composite_fuel_index": 96.4,
+  "fuels": {
+   "92": {
+    "index": 100.0
+   },
+   "95": {
+    "index": 88.9
+   },
+   "98": {
+    "index": null
+   },
+   "100": {
+    "index": 100.0
+   },
+   "ДТ": {
+    "index": 100.0
+   }
+  }
+ },
+ {
+  "ts": "2026-12-04T23:03:42+07:00",
   "total_stations": 34,
   "marked": 14,
   "marks24": 31,
@@ -343,15 +365,15 @@
    "limit": 0
   },
   "station_index": 100.0,
-  "composite_fuel_index": 96.4,
+  "composite_fuel_index": 93.3,
   "fuels": {
    "92": {
-    "base": 9,
-    "avail": 9,
+    "base": 11,
+    "avail": 11,
     "queue": 0,
     "empty": 0,
     "index": 100.0,
-    "city_total": 12
+    "city_total": 14
    },
    "95": {
     "base": 9,
@@ -371,10 +393,10 @@
    },
    "100": {
     "base": 1,
-    "avail": 1,
+    "avail": 0,
     "queue": 0,
-    "empty": 0,
-    "index": 100.0,
+    "empty": 1,
+    "index": 0.0,
     "city_total": 1
    },
    "ДТ": {
@@ -437,26 +459,26 @@
     "total": 5,
     "marked": 5,
     "avail": 5,
-    "index": 92.3,
+    "index": 87.5,
     "fuels": {
      "92": {
-      "avail": 4,
-      "base": 4,
+      "avail": 5,
+      "base": 5,
       "index": 100.0
      },
      "95": {
-      "avail": 3,
-      "base": 4,
-      "index": 75.0
+      "avail": 4,
+      "base": 5,
+      "index": 80.0
      },
      "100": {
-      "avail": 1,
+      "avail": 0,
       "base": 1,
-      "index": 100.0
+      "index": 0.0
      },
      "ДТ": {
-      "avail": 4,
-      "base": 4,
+      "avail": 5,
+      "base": 5,
       "index": 100.0
      }
     }
@@ -491,32 +513,53 @@
     "index": 100.0,
     "fuels": {
      "92": {
-      "avail": 2,
-      "base": 2,
+      "avail": 3,
+      "base": 3,
       "index": 100.0
      },
      "95": {
-      "avail": 2,
-      "base": 2,
+      "avail": 1,
+      "base": 1,
       "index": 100.0
      },
      "ДТ": {
-      "avail": 2,
-      "base": 2,
+      "avail": 1,
+      "base": 1,
       "index": 100.0
      }
     }
    }
   },
   "districts": {},
-  "prices_med": {}
+  "prices_med": {
+   "92": {
+    "med": 69.0,
+    "n": 21
+   },
+   "95": {
+    "med": 70.9,
+    "n": 19
+   },
+   "98": {
+    "med": 91.0,
+    "n": 8
+   },
+   "100": {
+    "med": 94.55,
+    "n": 3
+   },
+   "ДТ": {
+    "med": 87.5,
+    "n": 22
+   }
+  }
  },
  {
-  "ts": "2026-12-04T23:03:42+07:00",
+  "ts": "2026-12-04T23:33:49+07:00",
   "total_stations": 34,
   "marked": 14,
   "marks24": 31,
-  "last_any": "2026-12-04 14:44:10",
+  "last_any": "2026-12-04 15:57:20",
   "status_counts": {
    "yes": 14,
    "no": 0,
