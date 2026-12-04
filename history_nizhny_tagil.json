@@ -89,100 +89,96 @@
  },
  {
   "ts": "2026-12-04T15:01:59+05:00",
+  "station_index": 93.3,
+  "composite_fuel_index": 64.7,
+  "fuels": {
+   "92": {
+    "index": 71.4
+   },
+   "95": {
+    "index": 57.1
+   },
+   "98": {
+    "index": 50.0
+   },
+   "100": {
+    "index": 0.0
+   },
+   "ДТ": {
+    "index": 93.3
+   }
+  }
+ },
+ {
+  "ts": "2026-12-04T15:31:53+05:00",
   "total_stations": 50,
-  "marked": 15,
+  "marked": 7,
   "marks24": 41,
   "last_any": "2026-12-04 09:53:39",
   "status_counts": {
-   "yes": 14,
+   "yes": 6,
    "no": 1,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
-  "station_index": 93.3,
-  "composite_fuel_index": 64.7,
+  "station_index": 85.7,
+  "composite_fuel_index": 36.8,
   "fuels": {
    "92": {
-    "base": 14,
-    "avail": 10,
+    "base": 6,
+    "avail": 2,
     "queue": 0,
     "empty": 4,
-    "index": 71.4,
-    "city_total": 25
+    "index": 33.3,
+    "city_total": 23
    },
    "95": {
-    "base": 14,
-    "avail": 8,
-    "queue": 0,
-    "empty": 6,
-    "index": 57.1,
-    "city_total": 25
-   },
-   "98": {
-    "base": 2,
+    "base": 5,
     "avail": 1,
     "queue": 0,
-    "empty": 1,
-    "index": 50.0,
+    "empty": 4,
+    "index": 20.0,
+    "city_total": 22
+   },
+   "98": {
+    "base": 0,
+    "avail": 0,
+    "queue": 0,
+    "empty": 0,
+    "index": null,
     "city_total": 2
    },
    "100": {
-    "base": 6,
+    "base": 3,
     "avail": 0,
     "queue": 0,
-    "empty": 6,
+    "empty": 3,
     "index": 0.0,
-    "city_total": 7
+    "city_total": 6
    },
    "ДТ": {
-    "base": 15,
-    "avail": 14,
+    "base": 5,
+    "avail": 4,
     "queue": 0,
     "empty": 1,
-    "index": 93.3,
-    "city_total": 25
+    "index": 80.0,
+    "city_total": 20
    }
   },
   "networks": {
    "Газпромнефть": {
     "total": 7,
-    "marked": 7,
-    "avail": 7,
-    "index": 80.8,
-    "fuels": {
-     "92": {
-      "avail": 7,
-      "base": 7,
-      "index": 100.0
-     },
-     "95": {
-      "avail": 6,
-      "base": 7,
-      "index": 85.7
-     },
-     "98": {
-      "avail": 1,
-      "base": 2,
-      "index": 50.0
-     },
-     "100": {
-      "avail": 0,
-      "base": 3,
-      "index": 0.0
-     },
-     "ДТ": {
-      "avail": 7,
-      "base": 7,
-      "index": 100.0
-     }
-    }
+    "marked": 0,
+    "avail": 0,
+    "index": null,
+    "fuels": {}
    },
    "Лукойл": {
     "total": 5,
     "marked": 2,
     "avail": 2,
-    "index": 37.5,
+    "index": 25.0,
     "fuels": {
      "92": {
       "avail": 0,
@@ -190,9 +186,9 @@
       "index": 0.0
      },
      "95": {
-      "avail": 1,
+      "avail": 0,
       "base": 2,
-      "index": 50.0
+      "index": 0.0
      },
      "100": {
       "avail": 0,
@@ -238,7 +234,7 @@
     "total": 1,
     "marked": 1,
     "avail": 1,
-    "index": 66.7,
+    "index": 100.0,
     "fuels": {
      "92": {
       "avail": 1,
@@ -246,9 +242,9 @@
       "index": 100.0
      },
      "95": {
-      "avail": 0,
+      "avail": 1,
       "base": 1,
-      "index": 0.0
+      "index": 100.0
      },
      "ДТ": {
       "avail": 1,
@@ -266,58 +262,37 @@
    },
    "Прочие": {
     "total": 34,
-    "marked": 4,
-    "avail": 4,
-    "index": 70.0,
+    "marked": 3,
+    "avail": 3,
+    "index": 50.0,
     "fuels": {
      "92": {
-      "avail": 2,
-      "base": 3,
-      "index": 66.7
+      "avail": 1,
+      "base": 2,
+      "index": 50.0
      },
      "95": {
-      "avail": 1,
-      "base": 3,
-      "index": 33.3
+      "avail": 0,
+      "base": 1,
+      "index": 0.0
      },
      "ДТ": {
-      "avail": 4,
-      "base": 4,
+      "avail": 1,
+      "base": 1,
       "index": 100.0
      }
     }
    }
   },
   "districts": {},
-  "prices_med": {
-   "92": {
-    "med": 67.91,
-    "n": 42
-   },
-   "95": {
-    "med": 72.66,
-    "n": 40
-   },
-   "98": {
-    "med": 70.44,
-    "n": 9
-   },
-   "100": {
-    "med": 99.0,
-    "n": 17
-   },
-   "ДТ": {
-    "med": 85.38,
-    "n": 38
-   }
-  }
+  "prices_med": {}
  },
  {
-  "ts": "2026-12-04T15:31:53+05:00",
+  "ts": "2026-12-04T16:02:11+05:00",
   "total_stations": 50,
   "marked": 7,
-  "marks24": 41,
-  "last_any": "2026-12-04 09:53:39",
+  "marks24": 45,
+  "last_any": "2026-12-04 10:57:51",
   "status_counts": {
    "yes": 6,
    "no": 1,
