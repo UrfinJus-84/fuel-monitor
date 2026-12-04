@@ -353,84 +353,127 @@
  },
  {
   "ts": "2026-12-04T21:02:05+05:00",
+  "station_index": 91.7,
+  "composite_fuel_index": 62.9,
+  "fuels": {
+   "92": {
+    "index": 90.0
+   },
+   "95": {
+    "index": 37.5
+   },
+   "98": {
+    "index": 33.3
+   },
+   "100": {
+    "index": 0.0
+   },
+   "ДТ": {
+    "index": 80.0
+   }
+  }
+ },
+ {
+  "ts": "2026-12-04T21:32:15+05:00",
   "total_stations": 75,
-  "marked": 12,
+  "marked": 15,
   "marks24": 36,
-  "last_any": "2026-12-04 15:43:27",
+  "last_any": "2026-12-04 15:58:34",
   "status_counts": {
-   "yes": 11,
+   "yes": 14,
    "no": 1,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
-  "station_index": 91.7,
-  "composite_fuel_index": 62.9,
+  "station_index": 93.3,
+  "composite_fuel_index": 71.1,
   "fuels": {
    "92": {
-    "base": 10,
-    "avail": 9,
+    "base": 13,
+    "avail": 12,
     "queue": 0,
     "empty": 1,
-    "index": 90.0,
-    "city_total": 47
+    "index": 92.3,
+    "city_total": 48
    },
    "95": {
-    "base": 8,
-    "avail": 3,
+    "base": 11,
+    "avail": 8,
     "queue": 0,
-    "empty": 5,
-    "index": 37.5,
-    "city_total": 44
+    "empty": 3,
+    "index": 72.7,
+    "city_total": 45
    },
    "98": {
     "base": 6,
-    "avail": 2,
+    "avail": 1,
     "queue": 0,
-    "empty": 4,
-    "index": 33.3,
+    "empty": 5,
+    "index": 16.7,
     "city_total": 16
    },
    "100": {
-    "base": 1,
+    "base": 2,
     "avail": 0,
     "queue": 0,
-    "empty": 1,
+    "empty": 2,
     "index": 0.0,
     "city_total": 5
    },
    "ДТ": {
-    "base": 10,
-    "avail": 8,
+    "base": 13,
+    "avail": 11,
     "queue": 0,
     "empty": 2,
-    "index": 80.0,
+    "index": 84.6,
     "city_total": 43
    }
   },
   "networks": {
    "Газпромнефть": {
     "total": 3,
-    "marked": 0,
-    "avail": 0,
-    "index": null,
-    "fuels": {}
-   },
-   "Лукойл": {
-    "total": 8,
-    "marked": 2,
+    "marked": 1,
     "avail": 1,
     "index": 25.0,
     "fuels": {
      "92": {
       "avail": 1,
-      "base": 2,
-      "index": 50.0
+      "base": 1,
+      "index": 100.0
      },
      "95": {
       "avail": 0,
-      "base": 2,
+      "base": 1,
       "index": 0.0
+     },
+     "98": {
+      "avail": 0,
+      "base": 1,
+      "index": 0.0
+     },
+     "ДТ": {
+      "avail": 0,
+      "base": 1,
+      "index": 0.0
+     }
+    }
+   },
+   "Лукойл": {
+    "total": 8,
+    "marked": 4,
+    "avail": 3,
+    "index": 46.2,
+    "fuels": {
+     "92": {
+      "avail": 2,
+      "base": 3,
+      "index": 66.7
+     },
+     "95": {
+      "avail": 1,
+      "base": 3,
+      "index": 33.3
      },
      "98": {
       "avail": 0,
@@ -439,13 +482,13 @@
      },
      "100": {
       "avail": 0,
-      "base": 1,
+      "base": 2,
       "index": 0.0
      },
      "ДТ": {
-      "avail": 1,
-      "base": 2,
-      "index": 50.0
+      "avail": 3,
+      "base": 4,
+      "index": 75.0
      }
     }
    },
@@ -453,27 +496,27 @@
     "total": 64,
     "marked": 10,
     "avail": 10,
-    "index": 74.1,
+    "index": 89.3,
     "fuels": {
      "92": {
-      "avail": 8,
-      "base": 8,
+      "avail": 9,
+      "base": 9,
       "index": 100.0
      },
      "95": {
-      "avail": 3,
-      "base": 6,
-      "index": 50.0
+      "avail": 7,
+      "base": 7,
+      "index": 100.0
      },
      "98": {
-      "avail": 2,
-      "base": 5,
-      "index": 40.0
+      "avail": 1,
+      "base": 4,
+      "index": 25.0
      },
      "ДТ": {
-      "avail": 7,
+      "avail": 8,
       "base": 8,
-      "index": 87.5
+      "index": 100.0
      }
     }
    }
@@ -482,7 +525,7 @@
   "prices_med": {}
  },
  {
-  "ts": "2026-12-04T21:32:15+05:00",
+  "ts": "2026-12-04T22:01:58+05:00",
   "total_stations": 75,
   "marked": 15,
   "marks24": 36,
@@ -721,6 +764,10 @@
     ],
     "prices": {},
     "comments": [
+     {
+      "d": "угуег у.: 95 практически нигде нет, поэтому и очередь",
+      "t": "04.12 21:44"
+     },
      {
       "d": "Анастасия К.: Что происходит? Почему очередь??",
       "t": "04.12 19:38"
