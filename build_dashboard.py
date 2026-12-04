@@ -25,6 +25,10 @@ def _load_cities():
 
 CITIES = _load_cities()
 
+VERSION_PATH = os.path.join(HERE, "VERSION")
+VERSION = (open(VERSION_PATH, encoding="utf-8").read().strip()
+           if os.path.exists(VERSION_PATH) else "dev")
+
 FUEL_NAMES = {"92": "АИ-92", "95": "АИ-95", "98": "АИ-98", "100": "АИ-100", "ДТ": "Дизель"}
 FUEL_ORDER = ["92", "95", "98", "100", "ДТ"]
 
@@ -112,7 +116,8 @@ def build(cfg, tpl):
             .replace("__SNAP_COUNT__", str(len(hist)))
             .replace("__MARKED__", str(last["marked"]))
             .replace("__TOTAL__", str(last["total_stations"]))
-            .replace("__GEN_AT__", gen_at))
+            .replace("__GEN_AT__", gen_at)
+            .replace("__VERSION__", VERSION))
     out = os.path.join(OUT_DIR, cfg["out"])
     open(out, "w", encoding="utf-8").write(html)
     print(f"dashboard written: {out} ({len(html)} bytes, {len(hist)} snapshots)")

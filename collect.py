@@ -3,7 +3,7 @@
 """Сборщик снимков доступности топлива в Екатеринбурге (gdebenz.ru).
 Каждый запуск добавляет один снимок в history.json."""
 
-import json, os, re, sys, urllib.request
+import json, math, os, re, sys, urllib.request
 from datetime import datetime, timezone, timedelta
 
 BASE = "https://gdebenz.ru"
@@ -31,6 +31,70 @@ def _load_cities():
     return cities
 
 CITIES = _load_cities()
+
+# Границы городов (полигоны OSM, генерируются fetch_city_bounds.py).
+# Фильтрация АЗС по городской черте включается флагом "bounds_filter": true
+# у города в cities.json. Без файла/флага всё работает по bbox, как раньше.
+CITY_BOUNDS = {}
+_cb_path = os.path.join(HERE, "city_bounds.json")
+if os.path.exists(_cb_path):
+    CITY_BOUNDS = json.load(open(_cb_path, encoding="utf-8"))
+
+BOUNDS_BUFFER_KM = 0.5  # буфер вокруг границы: погрешность полигона + АЗС на самой черте
+
+
+def _in_ring(lat, lon, ring):
+    """Точка внутри кольца полигона (ray casting); ring — [[lat, lon], ...]."""
+    inside = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        yi, xi = ring[i]
+        yj, xj = ring[j]
+        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def _dist_to_ring_km(lat, lon, ring):
+    """Расстояние от точки до ближайшего ребра кольца, км (эквиректангулярно)."""
+    kx = 111.32 * math.cos(math.radians(lat))
+    ky = 110.57
+    best = float("inf")
+    prev = ring[-1]
+    for cur in ring:
+        ax, ay = (prev[1] - lon) * kx, (prev[0] - lat) * ky
+        bx, by = (cur[1] - lon) * kx, (cur[0] - lat) * ky
+        dx, dy = bx - ax, by - ay
+        L2 = dx * dx + dy * dy
+        t = 0.0 if L2 == 0 else max(0.0, min(1.0, -(ax * dx + ay * dy) / L2))
+        d = math.hypot(ax + t * dx, ay + t * dy)
+        if d < best:
+            best = d
+        prev = cur
+    return best
+
+
+def filter_by_bounds(cfg, stations):
+    """Отсекает АЗС вне границы города по полигону из city_bounds.json.
+    Станции без координат не отбрасываем (не можем проверить — оставляем)."""
+    rings = CITY_BOUNDS.get(cfg["key"])
+    if not cfg.get("bounds_filter") or not rings:
+        return stations
+    kept = []
+    for s in stations:
+        try:
+            lat, lon = float(s["lat"]), float(s["lon"])
+        except (TypeError, ValueError):
+            kept.append(s)
+            continue
+        if any(_in_ring(lat, lon, r) or _dist_to_ring_km(lat, lon, r) <= BOUNDS_BUFFER_KM
+               for r in rings):
+            kept.append(s)
+    dropped = len(stations) - len(kept)
+    if dropped:
+        print(f"  bounds filter [{cfg['key']}]: отсеяно {dropped} АЗС вне черты города", flush=True)
+    return kept
 
 HISTORY = os.path.join(HERE, "history.json")
 
@@ -159,6 +223,7 @@ def net_of(s):
 def collect_city(cfg):
     bb = cfg["bbox"]
     stations = get(f"{BASE}/api/stations?lat1={bb[0]}&lon1={bb[1]}&lat2={bb[2]}&lon2={bb[3]}")
+    stations = filter_by_bounds(cfg, stations)
     live = {}
     try:
         live = get(f"{BASE}/api/city/live?lat={cfg['lat']}&lon={cfg['lon']}&deg=0.35")
