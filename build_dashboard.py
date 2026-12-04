@@ -50,7 +50,9 @@ def city_switcher(active_key):
     return ('<select class="citysel" aria-label="Выбор города" '
             'onchange="try{localStorage.setItem(\'fm-city-manual\',\'1\')}catch(e){};'
             f'if(this.value)location.href=this.value">{"".join(opts)}</select>'
-            '<span class="citynote" id="citynote" hidden></span>')
+            '<span class="citynote" id="citynote" hidden></span>'
+            '<button class="citygeo" id="citygeo" type="button" hidden>'
+            'определить по геолокации</button>')
 
 
 def cities_json():

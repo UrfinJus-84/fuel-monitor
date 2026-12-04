@@ -116,6 +116,7 @@ header{
 .citysel{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 8px;margin-top:6px;cursor:pointer}
 .citysel:hover{color:var(--accent);border-color:var(--accent)}
 .citynote{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--warn,#c90);margin-top:9px;margin-left:6px}
+.citygeo{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:none;border:none;cursor:pointer;text-decoration:underline;padding:0;margin-top:9px;margin-left:4px;-webkit-appearance:none;appearance:none}
 /* модальное окно графика — шире стандартного */
 .chart-win{width:min(1000px,100%)}
 /* кнопка обновления, если данные старше часа */
@@ -563,8 +564,19 @@ const CITY_KEY = '__CITY_KEY__';
     } else {
       const note = document.getElementById('citynote');
       if (note){ note.textContent = 'Ваш город не добавлен на сервис'; note.hidden = false; }
+      const btn = document.getElementById('citygeo');
+      if (btn) btn.hidden = false;
     }
   };
+  const btn = document.getElementById('citygeo');
+  if (btn) btn.addEventListener('click', () => {
+    if (!navigator.geolocation) return;
+    btn.textContent = 'определяем…';
+    navigator.geolocation.getCurrentPosition(
+      r => { btn.textContent = 'определить по геолокации'; apply(r.coords.latitude, r.coords.longitude); },
+      () => { btn.textContent = 'геолокация недоступна'; },
+      {timeout: 8000});
+  });
   const ipFallback = () => {
     fetch('https://ipwho.is/', {signal: AbortSignal.timeout(4000)})
       .then(r => r.json())
