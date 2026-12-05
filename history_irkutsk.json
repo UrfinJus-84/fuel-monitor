@@ -859,34 +859,56 @@
  },
  {
   "ts": "2026-12-05T11:33:07+08:00",
+  "station_index": 100.0,
+  "composite_fuel_index": 100.0,
+  "fuels": {
+   "92": {
+    "index": 100.0
+   },
+   "95": {
+    "index": 100.0
+   },
+   "98": {
+    "index": 100.0
+   },
+   "100": {
+    "index": null
+   },
+   "ДТ": {
+    "index": 100.0
+   }
+  }
+ },
+ {
+  "ts": "2026-12-05T12:03:24+08:00",
   "total_stations": 85,
-  "marked": 14,
-  "marks24": 25,
-  "last_any": "2026-12-05 03:12:29",
+  "marked": 10,
+  "marks24": 28,
+  "last_any": "2026-12-05 03:43:06",
   "status_counts": {
-   "yes": 14,
+   "yes": 10,
    "no": 0,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
   "station_index": 100.0,
-  "composite_fuel_index": 100.0,
+  "composite_fuel_index": 90.9,
   "fuels": {
    "92": {
-    "base": 8,
-    "avail": 8,
+    "base": 9,
+    "avail": 9,
     "queue": 0,
     "empty": 0,
     "index": 100.0,
-    "city_total": 18
+    "city_total": 20
    },
    "95": {
-    "base": 7,
-    "avail": 7,
+    "base": 6,
+    "avail": 5,
     "queue": 0,
-    "empty": 0,
-    "index": 100.0,
+    "empty": 1,
+    "index": 83.3,
     "city_total": 17
    },
    "98": {
@@ -907,11 +929,11 @@
    },
    "ДТ": {
     "base": 6,
-    "avail": 6,
+    "avail": 5,
     "queue": 0,
-    "empty": 0,
-    "index": 100.0,
-    "city_total": 16
+    "empty": 1,
+    "index": 83.3,
+    "city_total": 17
    }
   },
   "networks": {
@@ -940,36 +962,36 @@
    },
    "Роснефть": {
     "total": 13,
-    "marked": 5,
-    "avail": 5,
-    "index": 100.0,
+    "marked": 4,
+    "avail": 4,
+    "index": 80.0,
     "fuels": {
      "92": {
-      "avail": 5,
-      "base": 5,
-      "index": 100.0
-     },
-     "95": {
       "avail": 4,
       "base": 4,
       "index": 100.0
      },
-     "ДТ": {
-      "avail": 3,
+     "95": {
+      "avail": 2,
       "base": 3,
-      "index": 100.0
+      "index": 66.7
+     },
+     "ДТ": {
+      "avail": 2,
+      "base": 3,
+      "index": 66.7
      }
     }
    },
    "Прочие": {
     "total": 69,
-    "marked": 7,
-    "avail": 7,
+    "marked": 4,
+    "avail": 4,
     "index": 100.0,
     "fuels": {
      "92": {
-      "avail": 1,
-      "base": 1,
+      "avail": 3,
+      "base": 3,
       "index": 100.0
      },
      "95": {
@@ -993,46 +1015,46 @@
   "districts": {
    "Ленинский район": {
     "total": 24,
-    "marked": 2,
-    "avail": 2,
+    "marked": 1,
+    "avail": 1,
     "index": 100.0,
     "fuels": {
      "92": {
-      "avail": 2,
-      "base": 2,
+      "avail": 1,
+      "base": 1,
       "index": 100.0
      },
      "95": {
-      "avail": 2,
-      "base": 2,
+      "avail": 1,
+      "base": 1,
       "index": 100.0
      },
      "ДТ": {
-      "avail": 2,
-      "base": 2,
+      "avail": 1,
+      "base": 1,
       "index": 100.0
      }
     },
     "networks": {
      "Роснефть": {
-      "marked": 2,
+      "marked": 1,
       "total": 5,
-      "avail": 2,
+      "avail": 1,
       "index": 100.0,
       "fuels": {
        "92": {
-        "avail": 2,
-        "base": 2,
+        "avail": 1,
+        "base": 1,
         "index": 100.0
        },
        "95": {
-        "avail": 2,
-        "base": 2,
+        "avail": 1,
+        "base": 1,
         "index": 100.0
        },
        "ДТ": {
-        "avail": 2,
-        "base": 2,
+        "avail": 1,
+        "base": 1,
         "index": 100.0
        }
       }
@@ -1046,8 +1068,8 @@
     "index": 100.0,
     "fuels": {
      "92": {
-      "avail": 1,
-      "base": 1,
+      "avail": 3,
+      "base": 3,
       "index": 100.0
      },
      "95": {
@@ -1090,15 +1112,21 @@
       "total": 6,
       "avail": 2,
       "index": 100.0,
-      "fuels": {}
+      "fuels": {
+       "92": {
+        "avail": 2,
+        "base": 2,
+        "index": 100.0
+       }
+      }
      }
     }
    },
    "Свердловский район": {
     "total": 21,
-    "marked": 5,
-    "avail": 5,
-    "index": 100.0,
+    "marked": 4,
+    "avail": 4,
+    "index": 80.0,
     "fuels": {
      "92": {
       "avail": 3,
@@ -1106,9 +1134,9 @@
       "index": 100.0
      },
      "95": {
-      "avail": 3,
+      "avail": 2,
       "base": 3,
-      "index": 100.0
+      "index": 66.7
      },
      "98": {
       "avail": 1,
@@ -1116,9 +1144,9 @@
       "index": 100.0
      },
      "ДТ": {
-      "avail": 3,
+      "avail": 2,
       "base": 3,
-      "index": 100.0
+      "index": 66.7
      }
     },
     "networks": {
@@ -1149,7 +1177,7 @@
       "marked": 1,
       "total": 2,
       "avail": 1,
-      "index": 100.0,
+      "index": 33.3,
       "fuels": {
        "92": {
         "avail": 1,
@@ -1157,21 +1185,21 @@
         "index": 100.0
        },
        "95": {
-        "avail": 1,
+        "avail": 0,
         "base": 1,
-        "index": 100.0
+        "index": 0.0
        },
        "ДТ": {
-        "avail": 1,
+        "avail": 0,
         "base": 1,
-        "index": 100.0
+        "index": 0.0
        }
       }
      },
      "Прочие": {
-      "marked": 3,
+      "marked": 2,
       "total": 18,
-      "avail": 3,
+      "avail": 2,
       "index": 100.0,
       "fuels": {
        "92": {
@@ -1200,8 +1228,8 @@
    },
    "Правобережный округ": {
     "total": 21,
-    "marked": 3,
-    "avail": 3,
+    "marked": 2,
+    "avail": 2,
     "index": 100.0,
     "fuels": {
      "92": {
@@ -1210,6 +1238,11 @@
       "index": 100.0
      },
      "95": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
+     },
+     "ДТ": {
       "avail": 1,
       "base": 1,
       "index": 100.0
@@ -1231,43 +1264,33 @@
         "avail": 1,
         "base": 1,
         "index": 100.0
+       },
+       "ДТ": {
+        "avail": 1,
+        "base": 1,
+        "index": 100.0
        }
       }
-     },
-     "Прочие": {
-      "marked": 1,
-      "total": 16,
-      "avail": 1,
-      "index": 100.0,
-      "fuels": {}
      }
     }
    },
    "Пригород": {
     "total": 10,
-    "marked": 1,
-    "avail": 1,
-    "index": 100.0,
+    "marked": 0,
+    "avail": 0,
+    "index": null,
     "fuels": {},
-    "networks": {
-     "Прочие": {
-      "marked": 1,
-      "total": 10,
-      "avail": 1,
-      "index": 100.0,
-      "fuels": {}
-     }
-    }
+    "networks": {}
    }
   },
   "prices_med": {}
  },
  {
-  "ts": "2026-12-05T12:03:24+08:00",
+  "ts": "2026-12-05T12:33:23+08:00",
   "total_stations": 85,
   "marked": 10,
-  "marks24": 28,
-  "last_any": "2026-12-05 03:43:06",
+  "marks24": 29,
+  "last_any": "2026-12-05 04:12:39",
   "status_counts": {
    "yes": 10,
    "no": 0,
