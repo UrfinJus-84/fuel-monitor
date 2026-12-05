@@ -1431,35 +1431,57 @@
  },
  {
   "ts": "2026-12-06T00:04:51+07:00",
+  "station_index": 100.0,
+  "composite_fuel_index": 100.0,
+  "fuels": {
+   "92": {
+    "index": 100.0
+   },
+   "95": {
+    "index": null
+   },
+   "98": {
+    "index": null
+   },
+   "100": {
+    "index": null
+   },
+   "ДТ": {
+    "index": null
+   }
+  }
+ },
+ {
+  "ts": "2026-12-06T00:33:06+07:00",
   "total_stations": 34,
-  "marked": 5,
-  "marks24": 31,
-  "last_any": "2026-12-05 16:11:12",
+  "marked": 13,
+  "marks24": 30,
+  "last_any": "2026-12-05 16:52:44",
   "status_counts": {
-   "yes": 5,
+   "yes": 13,
    "no": 0,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
   "station_index": 100.0,
-  "composite_fuel_index": 100.0,
+  "composite_fuel_index": 63.6,
   "fuels": {
    "92": {
-    "base": 2,
-    "avail": 2,
+    "base": 9,
+    "avail": 9,
     "queue": 0,
     "empty": 0,
     "index": 100.0,
-    "city_total": 10
+    "city_total": 12
    },
    "95": {
-    "base": 0,
-    "avail": 0,
+    "base": 7,
+    "avail": 4,
     "queue": 0,
-    "empty": 0,
-    "index": null,
-    "city_total": 8
+    "empty": 3,
+    "index": 57.1,
+    "city_total": 10
    },
    "98": {
     "base": 0,
@@ -1470,29 +1492,45 @@
     "city_total": 3
    },
    "100": {
-    "base": 0,
+    "base": 1,
     "avail": 0,
     "queue": 0,
-    "empty": 0,
-    "index": null,
+    "empty": 1,
+    "index": 0.0,
     "city_total": 1
    },
    "ДТ": {
-    "base": 0,
-    "avail": 0,
+    "base": 5,
+    "avail": 1,
     "queue": 0,
-    "empty": 0,
-    "index": null,
+    "empty": 4,
+    "index": 20.0,
     "city_total": 8
    }
   },
   "networks": {
    "Газпромнефть": {
     "total": 1,
-    "marked": 0,
-    "avail": 0,
-    "index": null,
-    "fuels": {}
+    "marked": 1,
+    "avail": 1,
+    "index": 100.0,
+    "fuels": {
+     "92": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
+     },
+     "95": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
+     },
+     "ДТ": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
+     }
+    }
    },
    "Лукойл": {
     "total": 1,
@@ -1504,30 +1542,67 @@
       "avail": 1,
       "base": 1,
       "index": 100.0
+     },
+     "95": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
      }
     }
    },
    "Роснефть": {
     "total": 5,
-    "marked": 0,
-    "avail": 0,
-    "index": null,
-    "fuels": {}
+    "marked": 5,
+    "avail": 5,
+    "index": 42.9,
+    "fuels": {
+     "92": {
+      "avail": 5,
+      "base": 5,
+      "index": 100.0
+     },
+     "95": {
+      "avail": 1,
+      "base": 4,
+      "index": 25.0
+     },
+     "100": {
+      "avail": 0,
+      "base": 1,
+      "index": 0.0
+     },
+     "ДТ": {
+      "avail": 0,
+      "base": 4,
+      "index": 0.0
+     }
+    }
    },
    "ОПТИ": {
     "total": 2,
-    "marked": 1,
-    "avail": 1,
-    "index": 100.0,
-    "fuels": {}
-   },
-   "Прочие": {
-    "total": 25,
-    "marked": 3,
-    "avail": 3,
+    "marked": 2,
+    "avail": 2,
     "index": 100.0,
     "fuels": {
      "92": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
+     }
+    }
+   },
+   "Прочие": {
+    "total": 25,
+    "marked": 4,
+    "avail": 4,
+    "index": 100.0,
+    "fuels": {
+     "92": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
+     },
+     "95": {
       "avail": 1,
       "base": 1,
       "index": 100.0
@@ -1539,7 +1614,7 @@
   "prices_med": {}
  },
  {
-  "ts": "2026-12-06T00:33:06+07:00",
+  "ts": "2026-12-06T01:04:01+07:00",
   "total_stations": 34,
   "marked": 13,
   "marks24": 30,
