@@ -881,10 +881,32 @@
  },
  {
   "ts": "2026-12-05T11:03:28+07:00",
+  "station_index": 91.7,
+  "composite_fuel_index": 89.5,
+  "fuels": {
+   "92": {
+    "index": 90.0
+   },
+   "95": {
+    "index": 90.0
+   },
+   "98": {
+    "index": 100.0
+   },
+   "100": {
+    "index": 50.0
+   },
+   "ДТ": {
+    "index": 90.0
+   }
+  }
+ },
+ {
+  "ts": "2026-12-05T11:33:26+07:00",
   "total_stations": 49,
   "marked": 6,
-  "marks24": 9,
-  "last_any": "2026-12-05 03:43:15",
+  "marks24": 10,
+  "last_any": "2026-12-05 04:23:54",
   "status_counts": {
    "yes": 5,
    "no": 0,
@@ -1035,95 +1057,79 @@
   "prices_med": {}
  },
  {
-  "ts": "2026-12-05T11:33:26+07:00",
+  "ts": "2026-12-05T12:03:16+07:00",
   "total_stations": 49,
-  "marked": 6,
-  "marks24": 10,
-  "last_any": "2026-12-05 04:23:54",
+  "marked": 3,
+  "marks24": 11,
+  "last_any": "2026-12-05 04:53:38",
   "status_counts": {
-   "yes": 5,
+   "yes": 3,
    "no": 0,
-   "queue": 1,
+   "queue": 0,
    "low": 0,
    "limit": 0
   },
-  "station_index": 91.7,
-  "composite_fuel_index": 89.5,
+  "station_index": 100.0,
+  "composite_fuel_index": 77.8,
   "fuels": {
    "92": {
-    "base": 5,
-    "avail": 4,
-    "queue": 1,
+    "base": 2,
+    "avail": 2,
+    "queue": 0,
     "empty": 0,
-    "index": 90.0,
+    "index": 100.0,
     "city_total": 9
    },
    "95": {
-    "base": 5,
-    "avail": 4,
-    "queue": 1,
-    "empty": 0,
-    "index": 90.0,
-    "city_total": 11
-   },
-   "98": {
     "base": 3,
     "avail": 3,
     "queue": 0,
     "empty": 0,
     "index": 100.0,
+    "city_total": 12
+   },
+   "98": {
+    "base": 2,
+    "avail": 1,
+    "queue": 0,
+    "empty": 1,
+    "index": 50.0,
     "city_total": 5
    },
    "100": {
-    "base": 1,
+    "base": 0,
     "avail": 0,
-    "queue": 1,
+    "queue": 0,
     "empty": 0,
-    "index": 50.0,
+    "index": null,
     "city_total": 2
    },
    "ДТ": {
-    "base": 5,
-    "avail": 4,
-    "queue": 1,
-    "empty": 0,
-    "index": 90.0,
+    "base": 2,
+    "avail": 1,
+    "queue": 0,
+    "empty": 1,
+    "index": 50.0,
     "city_total": 12
    }
   },
   "networks": {
    "Газпромнефть": {
     "total": 5,
-    "marked": 1,
-    "avail": 1,
-    "index": 100.0,
-    "fuels": {
-     "92": {
-      "avail": 1,
-      "base": 1,
-      "index": 100.0
-     },
-     "95": {
-      "avail": 1,
-      "base": 1,
-      "index": 100.0
-     },
-     "ДТ": {
-      "avail": 1,
-      "base": 1,
-      "index": 100.0
-     }
-    }
+    "marked": 0,
+    "avail": 0,
+    "index": null,
+    "fuels": {}
    },
    "Лукойл": {
     "total": 7,
-    "marked": 4,
-    "avail": 4,
-    "index": 100.0,
+    "marked": 3,
+    "avail": 3,
+    "index": 77.8,
     "fuels": {
      "92": {
-      "avail": 3,
-      "base": 3,
+      "avail": 2,
+      "base": 2,
       "index": 100.0
      },
      "95": {
@@ -1132,44 +1138,23 @@
       "index": 100.0
      },
      "98": {
-      "avail": 3,
-      "base": 3,
-      "index": 100.0
+      "avail": 1,
+      "base": 2,
+      "index": 50.0
      },
      "ДТ": {
-      "avail": 3,
-      "base": 3,
-      "index": 100.0
+      "avail": 1,
+      "base": 2,
+      "index": 50.0
      }
     }
    },
    "Роснефть": {
     "total": 2,
-    "marked": 1,
+    "marked": 0,
     "avail": 0,
-    "index": 0.0,
-    "fuels": {
-     "92": {
-      "avail": 0,
-      "base": 1,
-      "index": 0.0
-     },
-     "95": {
-      "avail": 0,
-      "base": 1,
-      "index": 0.0
-     },
-     "100": {
-      "avail": 0,
-      "base": 1,
-      "index": 0.0
-     },
-     "ДТ": {
-      "avail": 0,
-      "base": 1,
-      "index": 0.0
-     }
-    }
+    "index": null,
+    "fuels": {}
    },
    "ОПТИ": {
     "total": 10,
@@ -1354,7 +1339,10 @@
      85.17212
     ],
     "status": "yes",
-    "fuels": [],
+    "fuels": [
+     "92",
+     "95"
+    ],
     "catalog": [
      "92",
      "95",
@@ -1452,28 +1440,15 @@
      52.52457,
      85.26147
     ],
-    "status": "queue",
-    "fuels": [
-     "92",
-     "95"
-    ],
+    "status": "",
+    "fuels": [],
     "catalog": [
      "92",
      "95",
      "100",
      "ДТ"
     ],
-    "prices": {},
-    "comments": [
-     {
-      "d": "Андрей: Доброе утро, подскажите, пожалуйста, есть сейчас в наличии 95 бензин?",
-      "t": "05.12 07:09"
-     },
-     {
-      "d": "Людмила А.: Когда будет бензин ??",
-      "t": "05.12 00:04"
-     }
-    ]
+    "prices": {}
    },
    {
     "net": "Прочие",
@@ -1498,7 +1473,8 @@
     ],
     "status": "yes",
     "fuels": [
-     "92"
+     "92",
+     "95"
     ],
     "catalog": [],
     "prices": {}
@@ -1724,7 +1700,7 @@
      52.54785,
      85.21326
     ],
-    "status": "yes",
+    "status": "",
     "fuels": [],
     "catalog": [
      "92",
@@ -1850,7 +1826,7 @@
      52.57651,
      85.29746
     ],
-    "status": "yes",
+    "status": "",
     "fuels": [],
     "catalog": [
      "92",
