@@ -1607,92 +1607,114 @@
  },
  {
   "ts": "2026-12-06T03:03:14+06:00",
+  "station_index": 100.0,
+  "composite_fuel_index": 64.7,
+  "fuels": {
+   "92": {
+    "index": 98.1
+   },
+   "95": {
+    "index": 67.3
+   },
+   "98": {
+    "index": 41.7
+   },
+   "100": {
+    "index": 25.0
+   },
+   "ДТ": {
+    "index": 43.9
+   }
+  }
+ },
+ {
+  "ts": "2026-12-06T03:32:51+06:00",
   "total_stations": 154,
-  "marked": 62,
+  "marked": 56,
   "marks24": 65,
   "last_any": "2026-12-05 20:42:59",
   "status_counts": {
-   "yes": 62,
+   "yes": 56,
    "no": 0,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
   "station_index": 100.0,
-  "composite_fuel_index": 64.7,
+  "composite_fuel_index": 78.9,
   "fuels": {
    "92": {
-    "base": 54,
-    "avail": 53,
+    "base": 44,
+    "avail": 44,
     "queue": 0,
-    "empty": 1,
-    "index": 98.1,
-    "city_total": 98
+    "empty": 0,
+    "index": 100.0,
+    "city_total": 93
    },
    "95": {
-    "base": 49,
-    "avail": 33,
+    "base": 39,
+    "avail": 30,
     "queue": 0,
-    "empty": 16,
-    "index": 67.3,
-    "city_total": 88
+    "empty": 9,
+    "index": 76.9,
+    "city_total": 83
    },
    "98": {
-    "base": 12,
-    "avail": 5,
+    "base": 9,
+    "avail": 7,
     "queue": 0,
-    "empty": 7,
-    "index": 41.7,
+    "empty": 2,
+    "index": 77.8,
     "city_total": 36
    },
    "100": {
-    "base": 20,
-    "avail": 5,
+    "base": 17,
+    "avail": 11,
     "queue": 0,
-    "empty": 15,
-    "index": 25.0,
+    "empty": 6,
+    "index": 64.7,
     "city_total": 20
    },
    "ДТ": {
-    "base": 41,
-    "avail": 18,
+    "base": 33,
+    "avail": 20,
     "queue": 0,
-    "empty": 23,
-    "index": 43.9,
-    "city_total": 78
+    "empty": 13,
+    "index": 60.6,
+    "city_total": 75
    }
   },
   "networks": {
    "Газпромнефть": {
     "total": 41,
-    "marked": 37,
-    "avail": 37,
-    "index": 60.8,
+    "marked": 32,
+    "avail": 32,
+    "index": 72.8,
     "fuels": {
      "92": {
-      "avail": 35,
-      "base": 36,
-      "index": 97.2
+      "avail": 29,
+      "base": 29,
+      "index": 100.0
      },
      "95": {
-      "avail": 25,
-      "base": 35,
-      "index": 71.4
+      "avail": 19,
+      "base": 27,
+      "index": 70.4
      },
      "98": {
-      "avail": 2,
-      "base": 9,
-      "index": 22.2
+      "avail": 4,
+      "base": 6,
+      "index": 66.7
      },
      "100": {
-      "avail": 5,
-      "base": 19,
-      "index": 26.3
+      "avail": 10,
+      "base": 16,
+      "index": 62.5
      },
      "ДТ": {
-      "avail": 12,
-      "base": 31,
-      "index": 38.7
+      "avail": 13,
+      "base": 25,
+      "index": 52.0
      }
     }
    },
@@ -1705,42 +1727,26 @@
    },
    "Татнефть": {
     "total": 1,
-    "marked": 1,
-    "avail": 1,
-    "index": 100.0,
-    "fuels": {
-     "92": {
-      "avail": 1,
-      "base": 1,
-      "index": 100.0
-     },
-     "95": {
-      "avail": 1,
-      "base": 1,
-      "index": 100.0
-     },
-     "ДТ": {
-      "avail": 1,
-      "base": 1,
-      "index": 100.0
-     }
-    }
+    "marked": 0,
+    "avail": 0,
+    "index": null,
+    "fuels": {}
    },
    "Прочие": {
     "total": 99,
     "marked": 24,
     "avail": 24,
-    "index": 74.4,
+    "index": 94.9,
     "fuels": {
      "92": {
-      "avail": 17,
-      "base": 17,
+      "avail": 15,
+      "base": 15,
       "index": 100.0
      },
      "95": {
-      "avail": 7,
-      "base": 13,
-      "index": 53.8
+      "avail": 11,
+      "base": 12,
+      "index": 91.7
      },
      "98": {
       "avail": 3,
@@ -1748,14 +1754,14 @@
       "index": 100.0
      },
      "100": {
-      "avail": 0,
+      "avail": 1,
       "base": 1,
-      "index": 0.0
+      "index": 100.0
      },
      "ДТ": {
-      "avail": 5,
-      "base": 9,
-      "index": 55.6
+      "avail": 7,
+      "base": 8,
+      "index": 87.5
      }
     }
    }
@@ -1763,224 +1769,9 @@
   "districts": {
    "Кировский район": {
     "total": 39,
-    "marked": 17,
-    "avail": 17,
-    "index": 66.7,
-    "fuels": {
-     "92": {
-      "avail": 16,
-      "base": 16,
-      "index": 100.0
-     },
-     "95": {
-      "avail": 11,
-      "base": 15,
-      "index": 73.3
-     },
-     "98": {
-      "avail": 2,
-      "base": 4,
-      "index": 50.0
-     },
-     "100": {
-      "avail": 2,
-      "base": 7,
-      "index": 28.6
-     },
-     "ДТ": {
-      "avail": 5,
-      "base": 12,
-      "index": 41.7
-     }
-    },
-    "networks": {
-     "Газпромнефть": {
-      "marked": 13,
-      "total": 13,
-      "avail": 13,
-      "index": 66.7,
-      "fuels": {
-       "92": {
-        "avail": 13,
-        "base": 13,
-        "index": 100.0
-       },
-       "95": {
-        "avail": 10,
-        "base": 13,
-        "index": 76.9
-       },
-       "98": {
-        "avail": 1,
-        "base": 3,
-        "index": 33.3
-       },
-       "100": {
-        "avail": 2,
-        "base": 6,
-        "index": 33.3
-       },
-       "ДТ": {
-        "avail": 4,
-        "base": 10,
-        "index": 40.0
-       }
-      }
-     },
-     "Прочие": {
-      "marked": 4,
-      "total": 22,
-      "avail": 4,
-      "index": 66.7,
-      "fuels": {
-       "92": {
-        "avail": 3,
-        "base": 3,
-        "index": 100.0
-       },
-       "95": {
-        "avail": 1,
-        "base": 2,
-        "index": 50.0
-       },
-       "98": {
-        "avail": 1,
-        "base": 1,
-        "index": 100.0
-       },
-       "100": {
-        "avail": 0,
-        "base": 1,
-        "index": 0.0
-       },
-       "ДТ": {
-        "avail": 1,
-        "base": 2,
-        "index": 50.0
-       }
-      }
-     }
-    }
-   },
-   "Ленинский район": {
-    "total": 35,
-    "marked": 10,
-    "avail": 10,
-    "index": 50.0,
-    "fuels": {
-     "92": {
-      "avail": 7,
-      "base": 8,
-      "index": 87.5
-     },
-     "95": {
-      "avail": 2,
-      "base": 6,
-      "index": 33.3
-     },
-     "98": {
-      "avail": 0,
-      "base": 1,
-      "index": 0.0
-     },
-     "100": {
-      "avail": 0,
-      "base": 3,
-      "index": 0.0
-     },
-     "ДТ": {
-      "avail": 3,
-      "base": 6,
-      "index": 50.0
-     }
-    },
-    "networks": {
-     "Газпромнефть": {
-      "marked": 5,
-      "total": 5,
-      "avail": 5,
-      "index": 37.5,
-      "fuels": {
-       "92": {
-        "avail": 3,
-        "base": 4,
-        "index": 75.0
-       },
-       "95": {
-        "avail": 1,
-        "base": 4,
-        "index": 25.0
-       },
-       "98": {
-        "avail": 0,
-        "base": 1,
-        "index": 0.0
-       },
-       "100": {
-        "avail": 0,
-        "base": 3,
-        "index": 0.0
-       },
-       "ДТ": {
-        "avail": 2,
-        "base": 4,
-        "index": 50.0
-       }
-      }
-     },
-     "Татнефть": {
-      "marked": 1,
-      "total": 1,
-      "avail": 1,
-      "index": 100.0,
-      "fuels": {
-       "92": {
-        "avail": 1,
-        "base": 1,
-        "index": 100.0
-       },
-       "95": {
-        "avail": 1,
-        "base": 1,
-        "index": 100.0
-       },
-       "ДТ": {
-        "avail": 1,
-        "base": 1,
-        "index": 100.0
-       }
-      }
-     },
-     "Прочие": {
-      "marked": 4,
-      "total": 24,
-      "avail": 4,
-      "index": 60.0,
-      "fuels": {
-       "92": {
-        "avail": 3,
-        "base": 3,
-        "index": 100.0
-       },
-       "95": {
-        "avail": 0,
-        "base": 1,
-        "index": 0.0
-       },
-       "ДТ": {
-        "avail": 0,
-        "base": 1,
-        "index": 0.0
-       }
-      }
-     }
-    }
-   },
-   "Советский район": {
-    "total": 34,
-    "marked": 13,
-    "avail": 13,
-    "index": 76.3,
+    "marked": 14,
+    "avail": 14,
+    "index": 82.5,
     "fuels": {
      "92": {
       "avail": 12,
@@ -1989,8 +1780,109 @@
      },
      "95": {
       "avail": 8,
-      "base": 12,
+      "base": 10,
+      "index": 80.0
+     },
+     "98": {
+      "avail": 2,
+      "base": 2,
+      "index": 100.0
+     },
+     "100": {
+      "avail": 4,
+      "base": 6,
       "index": 66.7
+     },
+     "ДТ": {
+      "avail": 7,
+      "base": 10,
+      "index": 70.0
+     }
+    },
+    "networks": {
+     "Газпромнефть": {
+      "marked": 10,
+      "total": 13,
+      "avail": 10,
+      "index": 77.4,
+      "fuels": {
+       "92": {
+        "avail": 9,
+        "base": 9,
+        "index": 100.0
+       },
+       "95": {
+        "avail": 6,
+        "base": 8,
+        "index": 75.0
+       },
+       "98": {
+        "avail": 1,
+        "base": 1,
+        "index": 100.0
+       },
+       "100": {
+        "avail": 3,
+        "base": 5,
+        "index": 60.0
+       },
+       "ДТ": {
+        "avail": 5,
+        "base": 8,
+        "index": 62.5
+       }
+      }
+     },
+     "Прочие": {
+      "marked": 4,
+      "total": 22,
+      "avail": 4,
+      "index": 100.0,
+      "fuels": {
+       "92": {
+        "avail": 3,
+        "base": 3,
+        "index": 100.0
+       },
+       "95": {
+        "avail": 2,
+        "base": 2,
+        "index": 100.0
+       },
+       "98": {
+        "avail": 1,
+        "base": 1,
+        "index": 100.0
+       },
+       "100": {
+        "avail": 1,
+        "base": 1,
+        "index": 100.0
+       },
+       "ДТ": {
+        "avail": 2,
+        "base": 2,
+        "index": 100.0
+       }
+      }
+     }
+    }
+   },
+   "Ленинский район": {
+    "total": 35,
+    "marked": 9,
+    "avail": 9,
+    "index": 90.0,
+    "fuels": {
+     "92": {
+      "avail": 6,
+      "base": 6,
+      "index": 100.0
+     },
+     "95": {
+      "avail": 5,
+      "base": 5,
+      "index": 100.0
      },
      "98": {
       "avail": 1,
@@ -2003,27 +1895,32 @@
       "index": 66.7
      },
      "ДТ": {
-      "avail": 6,
-      "base": 10,
-      "index": 60.0
+      "avail": 4,
+      "base": 5,
+      "index": 80.0
      }
     },
     "networks": {
      "Газпромнефть": {
-      "marked": 7,
-      "total": 8,
-      "avail": 7,
-      "index": 75.0,
+      "marked": 5,
+      "total": 5,
+      "avail": 5,
+      "index": 87.5,
       "fuels": {
        "92": {
-        "avail": 7,
-        "base": 7,
+        "avail": 4,
+        "base": 4,
         "index": 100.0
        },
        "95": {
-        "avail": 5,
-        "base": 7,
-        "index": 71.4
+        "avail": 4,
+        "base": 4,
+        "index": 100.0
+       },
+       "98": {
+        "avail": 1,
+        "base": 1,
+        "index": 100.0
        },
        "100": {
         "avail": 2,
@@ -2031,17 +1928,75 @@
         "index": 66.7
        },
        "ДТ": {
-        "avail": 4,
-        "base": 7,
-        "index": 57.1
+        "avail": 3,
+        "base": 4,
+        "index": 75.0
        }
       }
      },
      "Прочие": {
-      "marked": 6,
+      "marked": 4,
       "total": 24,
-      "avail": 6,
-      "index": 78.6,
+      "avail": 4,
+      "index": 100.0,
+      "fuels": {
+       "92": {
+        "avail": 2,
+        "base": 2,
+        "index": 100.0
+       },
+       "95": {
+        "avail": 1,
+        "base": 1,
+        "index": 100.0
+       },
+       "ДТ": {
+        "avail": 1,
+        "base": 1,
+        "index": 100.0
+       }
+      }
+     }
+    }
+   },
+   "Советский район": {
+    "total": 34,
+    "marked": 11,
+    "avail": 11,
+    "index": 86.7,
+    "fuels": {
+     "92": {
+      "avail": 10,
+      "base": 10,
+      "index": 100.0
+     },
+     "95": {
+      "avail": 8,
+      "base": 10,
+      "index": 80.0
+     },
+     "98": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
+     },
+     "100": {
+      "avail": 2,
+      "base": 2,
+      "index": 100.0
+     },
+     "ДТ": {
+      "avail": 5,
+      "base": 7,
+      "index": 71.4
+     }
+    },
+    "networks": {
+     "Газпромнефть": {
+      "marked": 5,
+      "total": 8,
+      "avail": 5,
+      "index": 75.0,
       "fuels": {
        "92": {
         "avail": 5,
@@ -2053,15 +2008,43 @@
         "base": 5,
         "index": 60.0
        },
+       "100": {
+        "avail": 2,
+        "base": 2,
+        "index": 100.0
+       },
+       "ДТ": {
+        "avail": 2,
+        "base": 4,
+        "index": 50.0
+       }
+      }
+     },
+     "Прочие": {
+      "marked": 6,
+      "total": 24,
+      "avail": 6,
+      "index": 100.0,
+      "fuels": {
+       "92": {
+        "avail": 5,
+        "base": 5,
+        "index": 100.0
+       },
+       "95": {
+        "avail": 5,
+        "base": 5,
+        "index": 100.0
+       },
        "98": {
         "avail": 1,
         "base": 1,
         "index": 100.0
        },
        "ДТ": {
-        "avail": 2,
+        "avail": 3,
         "base": 3,
-        "index": 66.7
+        "index": 100.0
        }
       }
      }
@@ -2071,32 +2054,32 @@
     "total": 28,
     "marked": 14,
     "avail": 14,
-    "index": 64.3,
+    "index": 77.1,
     "fuels": {
      "92": {
-      "avail": 13,
-      "base": 13,
+      "avail": 12,
+      "base": 12,
       "index": 100.0
      },
      "95": {
-      "avail": 9,
-      "base": 12,
-      "index": 75.0
+      "avail": 7,
+      "base": 10,
+      "index": 70.0
      },
      "98": {
-      "avail": 1,
-      "base": 3,
-      "index": 33.3
+      "avail": 2,
+      "base": 2,
+      "index": 100.0
      },
      "100": {
-      "avail": 1,
-      "base": 5,
-      "index": 20.0
+      "avail": 3,
+      "base": 4,
+      "index": 75.0
      },
      "ДТ": {
       "avail": 3,
-      "base": 9,
-      "index": 33.3
+      "base": 7,
+      "index": 42.9
      }
     },
     "networks": {
@@ -2104,7 +2087,7 @@
       "marked": 8,
       "total": 11,
       "avail": 8,
-      "index": 61.3,
+      "index": 77.8,
       "fuels": {
        "92": {
         "avail": 8,
@@ -2112,24 +2095,24 @@
         "index": 100.0
        },
        "95": {
-        "avail": 7,
-        "base": 8,
-        "index": 87.5
+        "avail": 5,
+        "base": 7,
+        "index": 71.4
        },
        "98": {
-        "avail": 1,
-        "base": 3,
-        "index": 33.3
+        "avail": 2,
+        "base": 2,
+        "index": 100.0
        },
        "100": {
-        "avail": 1,
-        "base": 5,
-        "index": 20.0
+        "avail": 3,
+        "base": 4,
+        "index": 75.0
        },
        "ДТ": {
-        "avail": 2,
-        "base": 7,
-        "index": 28.6
+        "avail": 3,
+        "base": 6,
+        "index": 50.0
        }
       }
      },
@@ -2137,22 +2120,22 @@
       "marked": 6,
       "total": 17,
       "avail": 6,
-      "index": 72.7,
+      "index": 75.0,
       "fuels": {
        "92": {
-        "avail": 5,
-        "base": 5,
+        "avail": 4,
+        "base": 4,
         "index": 100.0
        },
        "95": {
         "avail": 2,
-        "base": 4,
-        "index": 50.0
+        "base": 3,
+        "index": 66.7
        },
        "ДТ": {
-        "avail": 1,
-        "base": 2,
-        "index": 50.0
+        "avail": 0,
+        "base": 1,
+        "index": 0.0
        }
       }
      }
@@ -2162,17 +2145,17 @@
     "total": 18,
     "marked": 8,
     "avail": 8,
-    "index": 55.6,
+    "index": 47.1,
     "fuels": {
      "92": {
-      "avail": 5,
-      "base": 5,
+      "avail": 4,
+      "base": 4,
       "index": 100.0
      },
      "95": {
-      "avail": 3,
+      "avail": 2,
       "base": 4,
-      "index": 75.0
+      "index": 50.0
      },
      "98": {
       "avail": 1,
@@ -2195,17 +2178,17 @@
       "marked": 4,
       "total": 4,
       "avail": 4,
-      "index": 42.9,
+      "index": 30.8,
       "fuels": {
        "92": {
-        "avail": 4,
-        "base": 4,
+        "avail": 3,
+        "base": 3,
         "index": 100.0
        },
        "95": {
-        "avail": 2,
+        "avail": 1,
         "base": 3,
-        "index": 66.7
+        "index": 33.3
        },
        "98": {
         "avail": 0,
@@ -2258,11 +2241,11 @@
   "prices_med": {}
  },
  {
-  "ts": "2026-12-06T03:32:51+06:00",
+  "ts": "2026-12-06T04:03:06+06:00",
   "total_stations": 154,
   "marked": 56,
-  "marks24": 65,
-  "last_any": "2026-12-05 20:42:59",
+  "marks24": 63,
+  "last_any": "2026-12-05 21:24:31",
   "status_counts": {
    "yes": 56,
    "no": 0,
