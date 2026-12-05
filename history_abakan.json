@@ -683,10 +683,32 @@
  },
  {
   "ts": "2026-12-05T06:33:13+07:00",
+  "station_index": 100.0,
+  "composite_fuel_index": 100.0,
+  "fuels": {
+   "92": {
+    "index": 100.0
+   },
+   "95": {
+    "index": 100.0
+   },
+   "98": {
+    "index": null
+   },
+   "100": {
+    "index": 100.0
+   },
+   "ДТ": {
+    "index": 100.0
+   }
+  }
+ },
+ {
+  "ts": "2026-12-05T07:03:00+07:00",
   "total_stations": 34,
   "marked": 13,
   "marks24": 29,
-  "last_any": "2026-12-04 22:51:21",
+  "last_any": "2026-12-04 23:16:01",
   "status_counts": {
    "yes": 13,
    "no": 0,
@@ -816,10 +838,10 @@
   "prices_med": {}
  },
  {
-  "ts": "2026-12-05T07:03:00+07:00",
+  "ts": "2026-12-05T07:32:40+07:00",
   "total_stations": 34,
   "marked": 13,
-  "marks24": 29,
+  "marks24": 27,
   "last_any": "2026-12-04 23:16:01",
   "status_counts": {
    "yes": 13,
@@ -829,7 +851,7 @@
    "limit": 0
   },
   "station_index": 100.0,
-  "composite_fuel_index": 100.0,
+  "composite_fuel_index": 87.5,
   "fuels": {
    "92": {
     "base": 5,
@@ -841,10 +863,10 @@
    },
    "95": {
     "base": 5,
-    "avail": 5,
+    "avail": 4,
     "queue": 0,
-    "empty": 0,
-    "index": 100.0,
+    "empty": 1,
+    "index": 80.0,
     "city_total": 8
    },
    "98": {
@@ -865,10 +887,10 @@
    },
    "ДТ": {
     "base": 5,
-    "avail": 5,
+    "avail": 4,
     "queue": 0,
-    "empty": 0,
-    "index": 100.0,
+    "empty": 1,
+    "index": 80.0,
     "city_total": 8
    }
   },
@@ -907,7 +929,7 @@
     "total": 5,
     "marked": 5,
     "avail": 5,
-    "index": 100.0,
+    "index": 84.6,
     "fuels": {
      "92": {
       "avail": 4,
@@ -915,9 +937,9 @@
       "index": 100.0
      },
      "95": {
-      "avail": 4,
+      "avail": 3,
       "base": 4,
-      "index": 100.0
+      "index": 75.0
      },
      "100": {
       "avail": 1,
@@ -925,9 +947,9 @@
       "index": 100.0
      },
      "ДТ": {
-      "avail": 4,
+      "avail": 3,
       "base": 4,
-      "index": 100.0
+      "index": 75.0
      }
     }
    },
@@ -1323,7 +1345,9 @@
      91.41523
     ],
     "status": "yes",
-    "fuels": [],
+    "fuels": [
+     "92"
+    ],
     "catalog": [
      "92",
      "95",
