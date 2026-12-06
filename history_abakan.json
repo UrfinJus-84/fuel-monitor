@@ -2355,35 +2355,57 @@
  },
  {
   "ts": "2026-12-06T22:03:57+07:00",
+  "station_index": 100.0,
+  "composite_fuel_index": 55.5,
+  "fuels": {
+   "92": {
+    "index": 100.0
+   },
+   "95": {
+    "index": 33.3
+   },
+   "98": {
+    "index": null
+   },
+   "100": {
+    "index": null
+   },
+   "ДТ": {
+    "index": 33.3
+   }
+  }
+ },
+ {
+  "ts": "2026-12-06T22:33:28+07:00",
   "total_stations": 34,
-  "marked": 4,
+  "marked": 12,
   "marks24": 28,
   "last_any": "2026-12-06 14:13:23",
   "status_counts": {
-   "yes": 4,
+   "yes": 12,
    "no": 0,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
   "station_index": 100.0,
-  "composite_fuel_index": 55.5,
+  "composite_fuel_index": 78.6,
   "fuels": {
    "92": {
-    "base": 3,
-    "avail": 3,
+    "base": 11,
+    "avail": 11,
     "queue": 0,
     "empty": 0,
     "index": 100.0,
-    "city_total": 8
+    "city_total": 14
    },
    "95": {
-    "base": 3,
-    "avail": 1,
+    "base": 8,
+    "avail": 5,
     "queue": 0,
-    "empty": 2,
-    "index": 33.3,
-    "city_total": 8
+    "empty": 3,
+    "index": 62.5,
+    "city_total": 11
    },
    "98": {
     "base": 0,
@@ -2394,42 +2416,125 @@
     "city_total": 3
    },
    "100": {
-    "base": 0,
+    "base": 1,
     "avail": 0,
     "queue": 0,
-    "empty": 0,
-    "index": null,
+    "empty": 1,
+    "index": 0.0,
     "city_total": 1
    },
    "ДТ": {
-    "base": 3,
-    "avail": 1,
+    "base": 8,
+    "avail": 6,
     "queue": 0,
     "empty": 2,
-    "index": 33.3,
-    "city_total": 8
+    "index": 75.0,
+    "city_total": 11
    }
   },
   "networks": {
    "Газпромнефть": {
     "total": 1,
-    "marked": 0,
-    "avail": 0,
-    "index": null,
-    "fuels": {}
+    "marked": 1,
+    "avail": 1,
+    "index": 100.0,
+    "fuels": {
+     "92": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
+     },
+     "95": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
+     },
+     "ДТ": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
+     }
+    }
    },
    "Лукойл": {
     "total": 1,
-    "marked": 0,
-    "avail": 0,
-    "index": null,
-    "fuels": {}
+    "marked": 1,
+    "avail": 1,
+    "index": 100.0,
+    "fuels": {
+     "92": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
+     },
+     "95": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
+     },
+     "ДТ": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
+     }
+    }
    },
    "Роснефть": {
     "total": 5,
+    "marked": 5,
+    "avail": 5,
+    "index": 60.0,
+    "fuels": {
+     "92": {
+      "avail": 5,
+      "base": 5,
+      "index": 100.0
+     },
+     "95": {
+      "avail": 1,
+      "base": 4,
+      "index": 25.0
+     },
+     "100": {
+      "avail": 0,
+      "base": 1,
+      "index": 0.0
+     },
+     "ДТ": {
+      "avail": 3,
+      "base": 5,
+      "index": 60.0
+     }
+    }
+   },
+   "ОПТИ": {
+    "total": 2,
+    "marked": 2,
+    "avail": 2,
+    "index": 100.0,
+    "fuels": {
+     "92": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
+     },
+     "95": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
+     },
+     "ДТ": {
+      "avail": 1,
+      "base": 1,
+      "index": 100.0
+     }
+    }
+   },
+   "Прочие": {
+    "total": 25,
     "marked": 3,
     "avail": 3,
-    "index": 55.6,
+    "index": 100.0,
     "fuels": {
      "92": {
       "avail": 3,
@@ -2438,36 +2543,17 @@
      },
      "95": {
       "avail": 1,
-      "base": 3,
-      "index": 33.3
-     },
-     "ДТ": {
-      "avail": 1,
-      "base": 3,
-      "index": 33.3
+      "base": 1,
+      "index": 100.0
      }
     }
-   },
-   "ОПТИ": {
-    "total": 2,
-    "marked": 1,
-    "avail": 1,
-    "index": 100.0,
-    "fuels": {}
-   },
-   "Прочие": {
-    "total": 25,
-    "marked": 0,
-    "avail": 0,
-    "index": null,
-    "fuels": {}
    }
   },
   "districts": {},
   "prices_med": {}
  },
  {
-  "ts": "2026-12-06T22:33:28+07:00",
+  "ts": "2026-12-06T23:03:23+07:00",
   "total_stations": 34,
   "marked": 12,
   "marks24": 28,
