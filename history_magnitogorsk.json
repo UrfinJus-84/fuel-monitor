@@ -2201,10 +2201,32 @@
  },
  {
   "ts": "2026-12-06T16:31:56+05:00",
+  "station_index": 77.8,
+  "composite_fuel_index": 63.9,
+  "fuels": {
+   "92": {
+    "index": 83.3
+   },
+   "95": {
+    "index": 70.0
+   },
+   "98": {
+    "index": 0.0
+   },
+   "100": {
+    "index": 0.0
+   },
+   "ДТ": {
+    "index": 66.7
+   }
+  }
+ },
+ {
+  "ts": "2026-12-06T17:02:04+05:00",
   "total_stations": 111,
   "marked": 18,
   "marks24": 42,
-  "last_any": "2026-12-06 10:49:33",
+  "last_any": "2026-12-06 11:15:09",
   "status_counts": {
    "yes": 14,
    "no": 4,
@@ -2400,35 +2422,35 @@
   }
  },
  {
-  "ts": "2026-12-06T17:02:04+05:00",
+  "ts": "2026-12-06T17:32:00+05:00",
   "total_stations": 111,
-  "marked": 18,
-  "marks24": 42,
-  "last_any": "2026-12-06 11:15:09",
+  "marked": 23,
+  "marks24": 48,
+  "last_any": "2026-12-06 11:58:05",
   "status_counts": {
-   "yes": 14,
-   "no": 4,
+   "yes": 20,
+   "no": 3,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
-  "station_index": 77.8,
-  "composite_fuel_index": 63.9,
+  "station_index": 87.0,
+  "composite_fuel_index": 63.6,
   "fuels": {
    "92": {
-    "base": 12,
-    "avail": 10,
-    "queue": 0,
-    "empty": 2,
-    "index": 83.3,
-    "city_total": 35
-   },
-   "95": {
-    "base": 10,
-    "avail": 7,
+    "base": 16,
+    "avail": 13,
     "queue": 0,
     "empty": 3,
-    "index": 70.0,
+    "index": 81.2,
+    "city_total": 37
+   },
+   "95": {
+    "base": 12,
+    "avail": 6,
+    "queue": 0,
+    "empty": 6,
+    "index": 50.0,
     "city_total": 31
    },
    "98": {
@@ -2448,11 +2470,11 @@
     "city_total": 4
    },
    "ДТ": {
-    "base": 9,
-    "avail": 6,
+    "base": 11,
+    "avail": 9,
     "queue": 0,
-    "empty": 3,
-    "index": 66.7,
+    "empty": 2,
+    "index": 81.8,
     "city_total": 32
    }
   },
@@ -2492,19 +2514,19 @@
    },
    "Лукойл": {
     "total": 8,
-    "marked": 4,
-    "avail": 3,
-    "index": 58.3,
+    "marked": 5,
+    "avail": 5,
+    "index": 53.3,
     "fuels": {
      "92": {
       "avail": 2,
-      "base": 3,
-      "index": 66.7
+      "base": 4,
+      "index": 50.0
      },
      "95": {
-      "avail": 2,
-      "base": 3,
-      "index": 66.7
+      "avail": 1,
+      "base": 4,
+      "index": 25.0
      },
      "98": {
       "avail": 0,
@@ -2517,9 +2539,9 @@
       "index": 0.0
      },
      "ДТ": {
-      "avail": 3,
-      "base": 4,
-      "index": 75.0
+      "avail": 5,
+      "base": 5,
+      "index": 100.0
      }
     }
    },
@@ -2527,12 +2549,12 @@
     "total": 6,
     "marked": 5,
     "avail": 3,
-    "index": 62.5,
+    "index": 57.1,
     "fuels": {
      "92": {
-      "avail": 3,
-      "base": 4,
-      "index": 75.0
+      "avail": 2,
+      "base": 3,
+      "index": 66.7
      },
      "95": {
       "avail": 2,
@@ -2548,18 +2570,18 @@
    },
    "Прочие": {
     "total": 94,
-    "marked": 6,
-    "avail": 5,
-    "index": 40.0,
+    "marked": 10,
+    "avail": 9,
+    "index": 63.6,
     "fuels": {
      "92": {
-      "avail": 2,
-      "base": 2,
+      "avail": 6,
+      "base": 6,
       "index": 100.0
      },
      "95": {
       "avail": 0,
-      "base": 1,
+      "base": 2,
       "index": 0.0
      },
      "98": {
@@ -2568,9 +2590,9 @@
       "index": 0.0
      },
      "ДТ": {
-      "avail": 0,
-      "base": 1,
-      "index": 0.0
+      "avail": 1,
+      "base": 2,
+      "index": 50.0
      }
     }
    }
@@ -2898,8 +2920,10 @@
      53.35881,
      59.14176
     ],
-    "status": "",
-    "fuels": [],
+    "status": "yes",
+    "fuels": [
+     "92"
+    ],
     "catalog": [],
     "prices": {
      "100": [
@@ -2955,10 +2979,6 @@
      {
       "d": "Дмитрий В.: есть 95, 92атум. просто 92 нету",
       "t": "05.12 18:33"
-     },
-     {
-      "d": "Никита Н.: Час назад слился бензовоз, в наличии 95 и 92 атум",
-      "t": "05.12 17:11"
      }
     ]
    },
@@ -3682,7 +3702,6 @@
     "status": "yes",
     "fuels": [
      "92",
-     "95",
      "ДТ"
     ],
     "catalog": [
@@ -3916,8 +3935,10 @@
      53.39673,
      59.03291
     ],
-    "status": "",
-    "fuels": [],
+    "status": "yes",
+    "fuels": [
+     "92"
+    ],
     "catalog": [
      "92",
      "95",
@@ -3948,7 +3969,8 @@
     ],
     "status": "yes",
     "fuels": [
-     "92"
+     "92",
+     "ДТ"
     ],
     "catalog": [
      "92",
@@ -4355,9 +4377,7 @@
      58.96124
     ],
     "status": "yes",
-    "fuels": [
-     "92"
-    ],
+    "fuels": [],
     "catalog": [],
     "prices": {
      "92": [
@@ -4372,13 +4392,7 @@
       80.2,
       "2026-09-19"
      ]
-    },
-    "comments": [
-     {
-      "d": "Андрей М.: 92 только атум! Обычного нет, как и 95",
-      "t": "05.12 19:46"
-     }
-    ]
+    }
    },
    {
     "net": "Прочие",
@@ -4449,8 +4463,10 @@
      53.42147,
      58.9606
     ],
-    "status": "",
-    "fuels": [],
+    "status": "yes",
+    "fuels": [
+     "92"
+    ],
     "catalog": [],
     "prices": {
      "92": [
@@ -4596,8 +4612,10 @@
      53.43355,
      58.94111
     ],
-    "status": "",
-    "fuels": [],
+    "status": "yes",
+    "fuels": [
+     "92"
+    ],
     "catalog": [],
     "prices": {
      "92": [
@@ -4809,8 +4827,10 @@
      53.4396,
      58.99807
     ],
-    "status": "no",
-    "fuels": [],
+    "status": "yes",
+    "fuels": [
+     "ДТ"
+    ],
     "catalog": [
      "92",
      "95",
@@ -4834,7 +4854,8 @@
       84.06,
       "2026-12-02"
      ]
-    }
+    },
+    "conflict": true
    },
    {
     "net": "Прочие",
@@ -5215,8 +5236,10 @@
      53.4708,
      59.07895
     ],
-    "status": "",
-    "fuels": [],
+    "status": "yes",
+    "fuels": [
+     "ДТ"
+    ],
     "catalog": [
      "92",
      "95",
