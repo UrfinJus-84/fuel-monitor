@@ -257,15 +257,83 @@ def net_of(s):
     return b if b in NETWORKS else "Прочие"
 
 
-def collect_city(cfg):
-    bb = cfg["bbox"]
-    stations = get(f"{BASE}/api/stations?lat1={bb[0]}&lon1={bb[1]}&lat2={bb[2]}&lon2={bb[3]}")
-    stations = filter_by_bounds(cfg, stations)
-    live = {}
+def fetch_card(oid):
+    """Карточка АЗС /api/comments/<osm_id> — самый свежий статус (тот, что
+    виден на сайте gdebenz), конфликт и данные уверенности.
+    Сбой по отдельной АЗС не роняет сборку."""
     try:
-        live = get(f"{BASE}/api/city/live?lat={cfg['lat']}&lon={cfg['lon']}&deg=0.35")
+        d = get(f"{BASE}/api/comments/{oid}")
+        # уверенность gdebenz в текущем статусе (та самая шкала «Уверенность 85%»
+        # на сайте): база + число свежих меток + метки времени последней отметки
+        # и последнего подтверждения; % считает фронт (затухание по возрасту)
+        conf = None
+        cb = d.get("confidenceBase")
+        if isinstance(cb, (int, float)) and cb > 0:
+            conf = {"cb": round(float(cb), 4),
+                    "n": int(d.get("confirmationsFresh") or 0)}
+            for src, dst in (("updated", "u"), ("updatedSupport", "s")):
+                try:
+                    dt = datetime.strptime(str(d.get(src) or "")[:19], "%Y-%m-%d %H:%M:%S")
+                    conf[dst] = dt.replace(tzinfo=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                except ValueError:
+                    pass
+        return {
+            "status": str(d.get("status") or ""),
+            "fuels": norm_fuels(d.get("fuelsNow")),
+            "conflict": bool(d.get("freshConflict")),
+            "conf": conf,
+        }
     except Exception:
-        pass
+        return None
+
+
+def fetch_chat(oid, tz_city):
+    """Последние 2 текстовых комментария водителей (вкладка «Комментарии»
+    в карточке АЗС) — живые реплики («Только дизель», «Всё есть, но очередь»).
+    Время API — UTC, переводим в пояс города."""
+    try:
+        req = urllib.request.Request(
+            f"https://api.gdebenz.ru/api/chats/{oid}?limit=2",
+            headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+        d = json.load(urllib.request.urlopen(req, timeout=20))
+        out = []
+        for c in (d.get("comments") or [])[:2]:
+            txt = " ".join((c.get("body") or "").split())[:140]
+            if not txt:
+                continue
+            who = (c.get("author_name") or "").strip()
+            if who:
+                txt = f"{who}: {txt}"
+            raw = (c.get("created_at") or "")
+            try:
+                dt = datetime.strptime(raw[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).astimezone(tz_city)
+                lbl = dt.strftime("%d.%m %H:%M")
+            except ValueError:
+                lbl = ""
+            out.append({"d": txt, "t": lbl, "_u": raw})
+        return out
+    except Exception:
+        return []
+
+
+def nearby_points(cfg):
+    """Центры ячеек сетки поверх bbox для /api/nearby (радиус у API жёстко
+    ~15 км; сторона ячейки ≤ 19 км, полудиагональ ≤ 13,5 км < 15)."""
+    lat1, lon1, lat2, lon2 = cfg["bbox"]
+    km_lat = (lat2 - lat1) * 111
+    km_lon = (lon2 - lon1) * 111 * math.cos(math.radians((lat1 + lat2) / 2))
+    nx = max(1, math.ceil(km_lon / 19))
+    ny = max(1, math.ceil(km_lat / 19))
+    return [(lat1 + (lat2 - lat1) * (iy + 0.5) / ny,
+             lon1 + (lon2 - lon1) * (ix + 0.5) / nx)
+            for iy in range(ny) for ix in range(nx)]
+
+
+def prepare_city(cfg, stations, live):
+    """Фаза обработки без сети: фильтры, индексы, сети/районы, цены,
+    stations_out и список кандидатов. На входе — уже скачанные
+    /api/stations и /api/city/live."""
+    stations = filter_by_bounds(cfg, stations)
 
     marked_statuses = ("yes", "no", "queue", "low", "limit")
     status_counts = {k: 0 for k in marked_statuses}
@@ -434,146 +502,78 @@ def collect_city(cfg):
         # но фронт не предложит её в окне «Заправиться»
         if s.get("lat") and s.get("lon") and not in_city_bounds(cfg, float(s["lat"]), float(s["lon"])):
             stations_out[-1]["oob"] = True
-    # Для станций-кандидатов в окно «Заправиться» (статус «есть»/«очередь» +
-    # есть информация по маркам) делаем два параллельных запроса:
-    #  1) карточка АЗС /api/comments/<osm_id> — самый свежий статус, тот, что
-    #     видно на сайте gdebenz. Список /api/stations переключает статус с
-    #     инерцией (набирается «вес» подтверждений), поэтому может отставать
-    #     от карточки на час и больше. Если карточка расходится со списком —
-    #     доверяем карточке (иначе покажем «есть» там, где сайт уже «нет»);
-    #  2) последние 2 текстовых комментария водителей (вкладка «Комментарии»
-    #     в карточке АЗС) — живые реплики («Только дизель», «Всё есть, но
-    #     очередь»), помогают решить, ехать ли, когда отметки противоречат.
-    # Опрос параллельный (пачками по 5), время API — UTC, переводим в пояс
-    # города. Сбой по отдельной АЗС не роняет сборку.
-    from concurrent.futures import ThreadPoolExecutor
-    tz_city = timezone(timedelta(hours=cfg.get("tz", 5)))
-
-    def fetch_card(oid):
-        try:
-            d = get(f"{BASE}/api/comments/{oid}")
-            # уверенность gdebenz в текущем статусе (та самая шкала «Уверенность 85%»
-            # на сайте): база + число свежих меток + метки времени последней отметки
-            # и последнего подтверждения; % считает фронт (затухание по возрасту)
-            conf = None
-            cb = d.get("confidenceBase")
-            if isinstance(cb, (int, float)) and cb > 0:
-                conf = {"cb": round(float(cb), 4),
-                        "n": int(d.get("confirmationsFresh") or 0)}
-                for src, dst in (("updated", "u"), ("updatedSupport", "s")):
-                    try:
-                        dt = datetime.strptime(str(d.get(src) or "")[:19], "%Y-%m-%d %H:%M:%S")
-                        conf[dst] = dt.replace(tzinfo=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-                    except ValueError:
-                        pass
-            return {
-                "status": str(d.get("status") or ""),
-                "fuels": norm_fuels(d.get("fuelsNow")),
-                "conflict": bool(d.get("freshConflict")),
-                "conf": conf,
-            }
-        except Exception:
-            return None
-
-    def fetch_chat(oid):
-        try:
-            req = urllib.request.Request(
-                f"https://api.gdebenz.ru/api/chats/{oid}?limit=2",
-                headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
-            d = json.load(urllib.request.urlopen(req, timeout=20))
-            out = []
-            for c in (d.get("comments") or [])[:2]:
-                txt = " ".join((c.get("body") or "").split())[:140]
-                if not txt:
-                    continue
-                who = (c.get("author_name") or "").strip()
-                if who:
-                    txt = f"{who}: {txt}"
-                raw = (c.get("created_at") or "")
-                try:
-                    dt = datetime.strptime(raw[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).astimezone(tz_city)
-                    lbl = dt.strftime("%d.%m %H:%M")
-                except ValueError:
-                    lbl = ""
-                out.append({"d": txt, "t": lbl, "_u": raw})
-            return out
-        except Exception:
-            return []
-
     n_oob = sum(1 for st in stations_out if st.get("oob"))
     if n_oob:
         print(f"  out-of-bounds [{cfg['key']}]: {n_oob} АЗС вне черты (исключены из «Заправиться»)", flush=True)
+    # кандидаты в окно «Заправиться»: статус «есть»/«очередь» + есть инфа по маркам
     cands = [st for st in stations_out
              if st["status"] in ("yes", "queue") and (st["fuels"] or st["catalog"])]
+    return {
+        "cfg": cfg, "stations": stations, "live": live,
+        "status_counts": status_counts, "marked": marked,
+        "station_index": station_index, "composite": composite,
+        "fuels_out": fuels_out, "nets_out": nets_out, "dists_out": dists_out,
+        "prices": prices, "stations_out": stations_out, "cands": cands,
+        "tz_city": timezone(timedelta(hours=cfg.get("tz", 5))),
+        "nb_points": nearby_points(cfg),
+    }
 
-    def job(st):
-        return fetch_card(st["oid"]), fetch_chat(st["oid"])
 
-    with ThreadPoolExecutor(max_workers=5) as ex:
-        for st, (card, cmts) in zip(cands, ex.map(job, cands)):
-            st["comments"] = cmts
-            if card:
-                if card.get("conf"):
-                    st["conf"] = card["conf"]
-                cst = card["status"]
-                if cst in marked_statuses and cst != st["status"]:
-                    # карточка свежее списка — выравниваемся по ней
-                    st["status"] = cst
-                    if card["fuels"]:
-                        st["fuels"] = [f for f in FUELS if f in card["fuels"]]
-                    elif cst not in ("yes", "queue"):
-                        st["fuels"] = []
-                    st["conflict"] = True
-                if card["conflict"]:
-                    st["conflict"] = True
+def apply_cards(ctx):
+    """Применяем скачанные карточки/чаты кандидатов (st['_card'] уже проставлен
+    главным циклом; st['comments'] — тоже).
+
+    Карточка АЗС /api/comments/<osm_id> — самый свежий статус, тот, что видно
+    на сайте gdebenz. Список /api/stations переключает статус с инерцией
+    (набирается «вес» подтверждений), поэтому может отставать от карточки
+    на час и больше. Если карточка расходится со списком — доверяем карточке
+    (иначе покажем «есть» там, где сайт уже «нет»)."""
+    cfg, stations_out, cands = ctx["cfg"], ctx["stations_out"], ctx["cands"]
+    marked_statuses = ("yes", "no", "queue", "low", "limit")
+    for st in cands:
+        card = st.pop("_card", None)
+        if card:
+            if card.get("conf"):
+                st["conf"] = card["conf"]
+            cst = card["status"]
+            if cst in marked_statuses and cst != st["status"]:
+                # карточка свежее списка — выравниваемся по ней
+                st["status"] = cst
+                if card["fuels"]:
+                    st["fuels"] = [f for f in FUELS if f in card["fuels"]]
+                elif cst not in ("yes", "queue"):
+                    st["fuels"] = []
+                st["conflict"] = True
+            if card["conflict"]:
+                st["conflict"] = True
     n_fix = sum(1 for st in stations_out if st.get("conflict"))
     n_cmts = sum(1 for st in cands if st["comments"])
     if n_cmts or n_fix:
         print(f"  comments fetched for {n_cmts} stations, conflict marks: {n_fix}", flush=True)
-    # Уверенность gdebenz для станций БЕЗ карточки (статусы «нет»/«мало»/не
-    # кандидаты): /api/nearby отдаёт confidence_base + last_at списком, но
-    # радиус ограничен ~15 км — опрашиваем центры ячеек сетки поверх bbox
-    # (сторона ячейки ≤ 19 км, полудиагональ ≤ 13,5 км < 15). Запросов мало
-    # (1–9 на город), станции-кандидаты не трогаем — у них conf из карточки
-    # (точнее: есть confirmationsFresh и время последнего подтверждения).
-    try:
-        lat1, lon1, lat2, lon2 = cfg["bbox"]
-        km_lat = (lat2 - lat1) * 111
-        km_lon = (lon2 - lon1) * 111 * math.cos(math.radians((lat1 + lat2) / 2))
-        nx = max(1, math.ceil(km_lon / 19))
-        ny = max(1, math.ceil(km_lat / 19))
-        nb_map = {}
-        for iy in range(ny):
-            for ix in range(nx):
-                clat = lat1 + (lat2 - lat1) * (iy + 0.5) / ny
-                clon = lon1 + (lon2 - lon1) * (ix + 0.5) / nx
-                try:
-                    d = get(f"{BASE}/api/nearby?lat={clat:.5f}&lon={clon:.5f}&radius=15")
-                except Exception:
-                    continue
-                for s in (d.get("stations") or []):
-                    cb = s.get("confidence_base")
-                    if not isinstance(cb, (int, float)) or cb <= 0:
-                        continue
-                    try:
-                        dt = datetime.strptime(str(s.get("last_at") or "")[:19],
-                                               "%Y-%m-%d %H:%M:%S")
-                    except ValueError:
-                        continue
-                    nb_map[str(s.get("osm_id"))] = {
-                        "cb": round(float(cb), 4),
-                        "n": 0,  # у nearby нет разбивки «меток за 8 ч»
-                        "u": dt.replace(tzinfo=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    }
-        n_nb = 0
-        for st in stations_out:
-            if "conf" not in st and st["oid"] in nb_map:
-                st["conf"] = nb_map[st["oid"]]
-                n_nb += 1
-        if n_nb:
-            print(f"  nearby confidence [{cfg['key']}]: +{n_nb} АЗС (точек {nx * ny})", flush=True)
-    except Exception as e:
-        print(f"  nearby confidence [{cfg['key']}]: пропуск ({e})", flush=True)
+
+
+def apply_nearby(ctx, nb_map):
+    """Проставляем conf станциям БЕЗ карточки (статусы «нет»/«мало»/не
+    кандидаты) из скачанных ответов /api/nearby. Станции-кандидаты не
+    трогаем — у них conf из карточки (точнее: есть confirmationsFresh
+    и время последнего подтверждения)."""
+    cfg, stations_out = ctx["cfg"], ctx["stations_out"]
+    n_nb = 0
+    for st in stations_out:
+        if "conf" not in st and st["oid"] in nb_map:
+            st["conf"] = nb_map[st["oid"]]
+            n_nb += 1
+    if n_nb:
+        print(f"  nearby confidence [{cfg['key']}]: +{n_nb} АЗС (точек {len(ctx['nb_points'])})", flush=True)
+
+
+def save_city(ctx):
+    """Дедуп дублей, построение снимка и запись в файл истории."""
+    cfg, stations, live = ctx["cfg"], ctx["stations"], ctx["live"]
+    stations_out, marked = ctx["stations_out"], ctx["marked"]
+    status_counts, station_index = ctx["status_counts"], ctx["station_index"]
+    composite, fuels_out = ctx["composite"], ctx["fuels_out"]
+    nets_out, dists_out, prices = ctx["nets_out"], ctx["dists_out"], ctx["prices"]
     # дедупликация дублей одной АЗС из OSM (node+way) по паре сеть+адрес:
     # статус предпочитаем отмеченный, марки объединяем, цены — посвежее
     merged, morder = {}, []
@@ -670,13 +670,91 @@ def collect_city(cfg):
 
 
 def main():
+    from concurrent.futures import ThreadPoolExecutor
     failed = []
+    # Один общий пул на ВСЕ сетевые фазы всех городов: суммарный параллелизм
+    # остаётся 5 (не наращиваем — gdebenz чужой бесплатный сервис), но слоты
+    # не простаивают в паузах между городами. С раннеров GitHub (США→РФ)
+    # каждый запрос стоит ~0,5–1 c RTT, поэтому это главный фактор времени.
+    ex = ThreadPoolExecutor(max_workers=5)
+
+    # ── фаза 1: базовые данные всех городов (станции + live), 52 запроса ──
+    basics = {}
+    futs = {}
     for cfg in CITIES:
+        bb = cfg["bbox"]
+        futs[ex.submit(get, f"{BASE}/api/stations?lat1={bb[0]}&lon1={bb[1]}&lat2={bb[2]}&lon2={bb[3]}")] = (cfg, "stations")
+        futs[ex.submit(get, f"{BASE}/api/city/live?lat={cfg['lat']}&lon={cfg['lon']}&deg=0.35")] = (cfg, "live")
+    for fut, (cfg, kind) in futs.items():
         try:
-            collect_city(cfg)
+            basics.setdefault(cfg["key"], {})[kind] = fut.result()
         except Exception as e:
-            print(f"FAIL {cfg['key']} ({cfg['name']}): {e}")
+            if kind == "stations":
+                print(f"FAIL {cfg['key']} ({cfg['name']}): {e}", flush=True)
+                failed.append(cfg["key"])
+            # live некритичен: собираем без него (как раньше)
+
+    # ── фаза 2: обработка без сети (индексы, сети/районы, кандидаты) ──
+    ctxs = []
+    for cfg in CITIES:
+        if cfg["key"] in failed:
+            continue
+        b = basics.get(cfg["key"]) or {}
+        try:
+            ctxs.append(prepare_city(cfg, b["stations"], b.get("live") or {}))
+        except Exception as e:
+            print(f"FAIL {cfg['key']} ({cfg['name']}): {e}", flush=True)
             failed.append(cfg["key"])
+
+    # ── фаза 3: карточки и чаты всех кандидатов всех городов ──
+    card_futs, chat_futs = {}, {}
+    for ctx in ctxs:
+        for st in ctx["cands"]:
+            card_futs[ex.submit(fetch_card, st["oid"])] = st
+            chat_futs[ex.submit(fetch_chat, st["oid"], ctx["tz_city"])] = st
+    for fut, st in card_futs.items():
+        st["_card"] = fut.result()
+    for fut, st in chat_futs.items():
+        st["comments"] = fut.result() or []
+    for ctx in ctxs:
+        apply_cards(ctx)
+
+    # ── фаза 4: nearby-сетка всех городов (уверенность без карточки) ──
+    nb_futs = {}
+    for ctx in ctxs:
+        for clat, clon in ctx["nb_points"]:
+            nb_futs[ex.submit(get, f"{BASE}/api/nearby?lat={clat:.5f}&lon={clon:.5f}&radius=15")] = ctx
+    nb_maps = {id(ctx): {} for ctx in ctxs}
+    for fut, ctx in nb_futs.items():
+        try:
+            d = fut.result()
+        except Exception:
+            continue
+        for s in (d.get("stations") or []):
+            cb = s.get("confidence_base")
+            if not isinstance(cb, (int, float)) or cb <= 0:
+                continue
+            try:
+                dt = datetime.strptime(str(s.get("last_at") or "")[:19], "%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                continue
+            nb_maps[id(ctx)][str(s.get("osm_id"))] = {
+                "cb": round(float(cb), 4),
+                "n": 0,  # у nearby нет разбивки «меток за 8 ч»
+                "u": dt.replace(tzinfo=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            }
+    for ctx in ctxs:
+        apply_nearby(ctx, nb_maps[id(ctx)])
+
+    # ── фаза 5: дедуп, снимки, запись историй ──
+    for ctx in ctxs:
+        cfg = ctx["cfg"]
+        try:
+            save_city(ctx)
+        except Exception as e:
+            print(f"FAIL {cfg['key']} ({cfg['name']}): {e}", flush=True)
+            failed.append(cfg["key"])
+    ex.shutdown()
     if failed:
         sys.exit(1)
 
