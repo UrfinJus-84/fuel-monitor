@@ -310,6 +310,14 @@ section{border:1px solid var(--border);background:var(--panel)}
 /* последние отметки водителей под адресом в гео-окне */
 .gcm{display:block;font-family:var(--mono);font-size:10px;line-height:1.55;color:var(--text2);margin-top:1px}
 .gcm b{color:var(--text);font-weight:700}
+/* блок «Уверенность» в карточке гео-окна (как шкала уверенности gdebenz) */
+.gconf{display:block;margin-top:5px;background:var(--inset);border:1px solid var(--border);border-radius:8px;padding:7px 10px;max-width:430px}
+.gc-top{display:flex;justify-content:space-between;align-items:baseline}
+.gc-cap{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--text2)}
+.gc-pct{font-family:var(--mono);font-size:13px;font-weight:700}
+.gc-track{display:block;height:5px;border-radius:3px;background:var(--panel2);margin:5px 0 4px;overflow:hidden}
+.gc-track i{display:block;height:100%;border-radius:3px}
+.gc-sub{display:block;font-family:var(--mono);font-size:9.5px;line-height:1.55;color:var(--text2)}
 .geo-foot{padding:8px 16px;border-top:1px solid var(--border);font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)}
 @media (max-width:720px){
   .geo-ov{padding:0}
@@ -501,7 +509,7 @@ footer p+p{margin-top:6px}
       </div>
     </div>
     <div class="geo-list" id="geolist"></div>
-    <div class="geo-foot">АЗС со статусом «есть топливо» или «очередь» и отметками по маркам · под адресом — «спорно» — свежие отметки противоречат друг другу, читайте комментарии · под адресом — последние комментарии водителей с датой (для решения «ехать / не ехать») · «навигатор» открывает Яндекс Навигатор с маршрутом от вашей точки (если приложения нет — Яндекс Карты в браузере)</div>
+    <div class="geo-foot">АЗС со статусом «есть топливо» или «очередь» и отметками по маркам · «уверенность» — насколько свежие и согласованные отметки по текущему статусу (шкала gdebenz), влияет на порядок в списке · под адресом — «спорно» — свежие отметки противоречат друг другу, читайте комментарии · под адресом — последние комментарии водителей с датой (для решения «ехать / не ехать») · «навигатор» открывает Яндекс Навигатор с маршрутом от вашей точки (если приложения нет — Яндекс Карты в браузере)</div>
   </div>
 </div>
 
@@ -1025,6 +1033,35 @@ document.addEventListener('click', e=>{
     return inb.length ? inb : base;
   };
   const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  /* уверенность gdebenz в текущем статусе АЗС: базовая уверенность (cb) × затухание
+     по возрасту отметки; возраст считаем на момент просмотра, как на самом gdebenz.
+     Шкала и пороги повторяют их формулу: ≤8 ч — до −20%, к 24 ч — до −65%,
+     далее плавно к минимуму 15%; итог 5–90% с шагом 5 */
+  const confCalc = st => {
+    const c = st.conf;
+    if (!c || !c.cb) return null;
+    const u = Date.parse(c.u || '');
+    const h = isNaN(u) ? 0 : Math.max(0, (Date.now() - u) / 36e5);
+    let a;
+    if (h <= 8) a = 1 - h/8*0.2;
+    else if (h <= 24) a = 0.8 - 0.45*(h-8)/16;
+    else a = Math.max(0.15, 0.35 - 0.004*(h-24));
+    const pct = Math.max(5, Math.min(90, 5*Math.round(100*c.cb*a/5)));
+    const [lbl, col] = pct >= 70 ? ['Высокая','var(--ok)']
+                     : pct >= 50 ? ['Средняя','var(--warn)']
+                     : pct >= 35 ? ['Низкая','var(--crit)']
+                     : ['Очень низкая','var(--text2)'];
+    return {pct, lbl, col, n: c.n || 0, sup: c.s || ''};
+  };
+  const ago = iso => {
+    const t = Date.parse(iso || '');
+    if (isNaN(t)) return '';
+    const m = Math.max(0, Math.round((Date.now() - t) / 6e4));
+    if (m < 1) return 'только что';
+    if (m < 60) return `${m} мин назад`;
+    return `${Math.round(m/60)} ч назад`;
+  };
+  const pluralN = (n, one, few, many) => (n%10===1 && n%100!==11) ? one : (n%10>=2 && n%10<=4 && (n%100<12 || n%100>14)) ? few : many;
   const rowHTML = (st, dist) => {
     const eff = st.fuels.length ? st.fuels : (st.catalog||[]);
     const chips = FO.map(f=>{
@@ -1037,7 +1074,10 @@ document.addEventListener('click', e=>{
     /* последние 2 отметки водителей с датой — если сборщик их привёз */
     const cmts = (st.comments || []).map(c =>
       `<span class="gcm"><b>${esc(c.t || '—')}</b> · ${esc(c.d)}</span>`).join('');
-    return `<div class="gst">${dHtml}<span class="gmain"><span class="gnet">${st.net}${qHtml}</span><span class="gaddr">${st.addr}</span>${cmts}</span><span class="gside"><span class="gfl">${chips}</span><button class="ggo" type="button" data-lat="${st.pos[0]}" data-lon="${st.pos[1]}">Навигатор&nbsp;→</button></span></div>`;
+    /* шкала уверенности — если сборщик привёз confidenceBase из карточки АЗС */
+    const cf = confCalc(st);
+    const confHtml = cf ? `<span class="gconf"><span class="gc-top"><span class="gc-cap">Уверенность</span><span class="gc-pct" style="color:${cf.col}">${cf.pct}%</span></span><span class="gc-track"><i style="width:${cf.pct}%;background:${cf.col}"></i></span><span class="gc-sub"><b style="color:${cf.col}">${cf.lbl}</b> · ≈ ${Math.max(1, Math.min(10, Math.round(cf.pct/10)))} из 10 подтверждается${cf.n ? ` · на основе ${cf.n} ${pluralN(cf.n,'метки','меток','меток')} за 8 ч` : ''}${cf.sup ? ` · подтверждали ${ago(cf.sup)}` : ''}</span></span>` : '';
+    return `<div class="gst">${dHtml}<span class="gmain"><span class="gnet">${st.net}${qHtml}</span><span class="gaddr">${st.addr}</span>${cmts}${confHtml}</span><span class="gside"><span class="gfl">${chips}</span><button class="ggo" type="button" data-lat="${st.pos[0]}" data-lon="${st.pos[1]}">Навигатор&nbsp;→</button></span></div>`;
   };
   listEl.addEventListener('click', e => {
     const b = e.target.closest('.ggo');
@@ -1051,9 +1091,17 @@ document.addEventListener('click', e=>{
     }
     let arr = okStations();
     if (lat != null){
-      arr = arr.map(s => ({s, d: hav(lat, lon, s.pos[0], s.pos[1])})).sort((a,b) => a.d - b.d);
+      arr = arr.map(s => ({s, d: hav(lat, lon, s.pos[0], s.pos[1])}));
+      /* ранжирование: расстояние (в метрах) + штраф за неуверенность в статусе
+         (0% → +2000 м «веса»; без данных об уверенности — нейтральные +1000 м,
+         т.е. порядок остаётся чисто по расстоянию) */
+      const rank = x => {
+        const cf = confCalc(x.s);
+        return x.d + (cf ? (100 - cf.pct) / 100 * 2000 : 1000);
+      };
+      arr.sort((a,b) => rank(a) - rank(b) || a.d - b.d);
       const cap = arr.slice(0, 40);
-      sub.textContent = `АЗС со статусом «есть» или «очередь»: ${arr.length} · показаны ближайшие ${cap.length} · от ближней к дальней`;
+      sub.textContent = `АЗС со статусом «есть» или «очередь»: ${arr.length} · показаны ближайшие ${cap.length} · ближние и надёжные отметки — выше`;
       listEl.innerHTML = cap.map(x => rowHTML(x.s, x.d)).join('') || '<div class="dist-empty">Сейчас нет АЗС со статусом «есть топливо» или «очередь»</div>';
     } else {
       arr.sort((a,b) => a.net.localeCompare(b.net,'ru') || a.addr.localeCompare(b.addr,'ru'));

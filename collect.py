@@ -452,10 +452,25 @@ def collect_city(cfg):
     def fetch_card(oid):
         try:
             d = get(f"{BASE}/api/comments/{oid}")
+            # уверенность gdebenz в текущем статусе (та самая шкала «Уверенность 85%»
+            # на сайте): база + число свежих меток + метки времени последней отметки
+            # и последнего подтверждения; % считает фронт (затухание по возрасту)
+            conf = None
+            cb = d.get("confidenceBase")
+            if isinstance(cb, (int, float)) and cb > 0:
+                conf = {"cb": round(float(cb), 4),
+                        "n": int(d.get("confirmationsFresh") or 0)}
+                for src, dst in (("updated", "u"), ("updatedSupport", "s")):
+                    try:
+                        dt = datetime.strptime(str(d.get(src) or "")[:19], "%Y-%m-%d %H:%M:%S")
+                        conf[dst] = dt.replace(tzinfo=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                    except ValueError:
+                        pass
             return {
                 "status": str(d.get("status") or ""),
                 "fuels": norm_fuels(d.get("fuelsNow")),
                 "conflict": bool(d.get("freshConflict")),
+                "conf": conf,
             }
         except Exception:
             return None
@@ -498,6 +513,8 @@ def collect_city(cfg):
         for st, (card, cmts) in zip(cands, ex.map(job, cands)):
             st["comments"] = cmts
             if card:
+                if card.get("conf"):
+                    st["conf"] = card["conf"]
                 cst = card["status"]
                 if cst in marked_statuses and cst != st["status"]:
                     # карточка свежее списка — выравниваемся по ней
@@ -538,6 +555,9 @@ def collect_city(cfg):
         if not old["oob"]:
             old.pop("oob", None)
         old["conflict"] = bool(old.get("conflict") or st.get("conflict"))
+        if st.get("conf") and (not old.get("conf")
+                               or st["conf"].get("cb", 0) > old["conf"].get("cb", 0)):
+            old["conf"] = st["conf"]
         cm = (old.get("comments") or []) + (st.get("comments") or [])
         old["comments"] = sorted(cm, key=lambda c: c.get("_u") or "", reverse=True)[:2]
     stations_out = [merged[k] for k in morder]
