@@ -4027,6 +4027,28 @@
  },
  {
   "ts": "2026-12-08T10:01:42+05:00",
+  "station_index": 100.0,
+  "composite_fuel_index": 80.0,
+  "fuels": {
+   "92": {
+    "index": 100.0
+   },
+   "95": {
+    "index": 83.3
+   },
+   "98": {
+    "index": null
+   },
+   "100": {
+    "index": 100.0
+   },
+   "ДТ": {
+    "index": 50.0
+   }
+  }
+ },
+ {
+  "ts": "2026-12-08T10:31:59+05:00",
   "total_stations": 49,
   "marked": 6,
   "marks24": 7,
@@ -4195,35 +4217,35 @@
   }
  },
  {
-  "ts": "2026-12-08T10:31:59+05:00",
+  "ts": "2026-12-08T11:01:47+05:00",
   "total_stations": 49,
-  "marked": 6,
-  "marks24": 7,
-  "last_any": "2026-12-08 04:16:15",
+  "marked": 5,
+  "marks24": 6,
+  "last_any": "2026-12-08 05:33:13",
   "status_counts": {
-   "yes": 6,
+   "yes": 5,
    "no": 0,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
   "station_index": 100.0,
-  "composite_fuel_index": 80.0,
+  "composite_fuel_index": 75.0,
   "fuels": {
    "92": {
-    "base": 6,
-    "avail": 6,
+    "base": 5,
+    "avail": 5,
     "queue": 0,
     "empty": 0,
     "index": 100.0,
     "city_total": 34
    },
    "95": {
-    "base": 6,
-    "avail": 5,
+    "base": 5,
+    "avail": 4,
     "queue": 0,
     "empty": 1,
-    "index": 83.3,
+    "index": 80.0,
     "city_total": 35
    },
    "98": {
@@ -4235,19 +4257,19 @@
     "city_total": 7
    },
    "100": {
-    "base": 2,
-    "avail": 2,
+    "base": 1,
+    "avail": 1,
     "queue": 0,
     "empty": 0,
     "index": 100.0,
     "city_total": 4
    },
    "ДТ": {
-    "base": 6,
-    "avail": 3,
+    "base": 5,
+    "avail": 2,
     "queue": 0,
     "empty": 3,
-    "index": 50.0,
+    "index": 40.0,
     "city_total": 33
    }
   },
@@ -4305,31 +4327,10 @@
    },
    "Роснефть": {
     "total": 3,
-    "marked": 1,
-    "avail": 1,
-    "index": 100.0,
-    "fuels": {
-     "92": {
-      "avail": 1,
-      "base": 1,
-      "index": 100.0
-     },
-     "95": {
-      "avail": 1,
-      "base": 1,
-      "index": 100.0
-     },
-     "100": {
-      "avail": 1,
-      "base": 1,
-      "index": 100.0
-     },
-     "ДТ": {
-      "avail": 1,
-      "base": 1,
-      "index": 100.0
-     }
-    }
+    "marked": 0,
+    "avail": 0,
+    "index": null,
+    "fuels": {}
    },
    "Прочие": {
     "total": 38,
@@ -4519,7 +4520,7 @@
      60.92846,
      76.53279
     ],
-    "status": "yes",
+    "status": "",
     "fuels": [],
     "catalog": [
      "92",
