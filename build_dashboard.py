@@ -51,8 +51,9 @@ def city_switcher(active_key):
             'onchange="try{localStorage.setItem(\'fm-city-manual\',Date.now())}catch(e){};'
             f'if(this.value)location.href=this.value">{"".join(opts)}</select>'
             '<span class="citynote" id="citynote" hidden></span>'
-            '<button class="citygeo" id="citygeo" type="button" hidden>'
-            'определить по геолокации</button>')
+            '<button class="geostate off" id="citygeo" type="button" '
+            'title="определить город по геолокации (нажмите)">'
+            'геолокация ВЫКЛ</button>')
 
 
 def cities_json():

@@ -116,7 +116,8 @@ header{
 .citysel{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 8px;margin-top:6px;cursor:pointer}
 .citysel:hover{color:var(--accent);border-color:var(--accent)}
 .citynote{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--warn,#c90);margin-top:9px;margin-left:6px}
-.citygeo{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:none;border:none;cursor:pointer;text-decoration:underline;padding:0;margin-top:9px;margin-left:4px;-webkit-appearance:none;appearance:none}
+/* чип состояния геолокации рядом с селектором города (как в окне «Заправиться») */
+#citygeo.geostate{margin-top:6px;margin-left:6px}
 /* модальное окно графика — шире стандартного */
 .chart-win{width:min(1000px,100%)}
 /* кнопка обновления, если данные старше часа */
@@ -560,6 +561,14 @@ const CITY_KEY = '__CITY_KEY__';
     const a = Math.sin(dLa/2)**2 + Math.cos(la*Math.PI/180) * Math.cos(c.lat*Math.PI/180) * Math.sin(dLo/2)**2;
     return 2 * R * Math.asin(Math.sqrt(a));
   };
+  const btn = document.getElementById('citygeo');
+  /* чип состояния геолокации в шапке — тот же паттерн, что в окне «Заправиться» */
+  const setGeo = on => {
+    if (!btn) return;
+    btn.classList.toggle('on', on);
+    btn.classList.toggle('off', !on);
+    btn.textContent = on ? 'геолокация ВКЛ' : 'геолокация ВЫКЛ';
+  };
   const apply = (la, lo, opts) => {
     opts = opts || {};
     let best = null;
@@ -569,11 +578,10 @@ const CITY_KEY = '__CITY_KEY__';
     }
     if (!best) return;
     const note = document.getElementById('citynote');
-    const btn = document.getElementById('citygeo');
     if (best.d <= 60){
       if (best.key !== CITY_KEY){
         // ручной выбор города перебивает автоподбор, но только сутки;
-        // тап по «определить по геолокации» (force) — важнее
+        // тап по чипу геолокации (force) — важнее
         let manual = null;
         try {
           const m = localStorage.getItem('fm-city-manual');
@@ -583,7 +591,6 @@ const CITY_KEY = '__CITY_KEY__';
       } else {
         // IP ошибся, а точная геолокация подтвердила город — прячем плашку
         if (note) note.hidden = true;
-        if (btn) btn.hidden = true;
       }
     } else {
       if (note){
@@ -592,16 +599,14 @@ const CITY_KEY = '__CITY_KEY__';
           : 'Ваш город не добавлен на сервис';
         note.hidden = false;
       }
-      if (btn) btn.hidden = false;
     }
   };
-  const btn = document.getElementById('citygeo');
   if (btn) btn.addEventListener('click', () => {
     if (!navigator.geolocation) return;
     btn.textContent = 'определяем…';
     navigator.geolocation.getCurrentPosition(
-      r => { btn.textContent = 'определить по геолокации'; apply(r.coords.latitude, r.coords.longitude, {force: true}); },
-      () => { btn.textContent = 'геолокация недоступна — откройте сайт в Safari/Chrome'; },
+      r => { setGeo(true); apply(r.coords.latitude, r.coords.longitude, {force: true}); },
+      () => { setGeo(false); btn.textContent = 'геолокация недоступна — откройте сайт в Safari/Chrome'; },
       {timeout: 8000});
   });
   const ipFallback = () => {
@@ -612,6 +617,8 @@ const CITY_KEY = '__CITY_KEY__';
   };
   if (navigator.permissions && navigator.geolocation){
     navigator.permissions.query({name: 'geolocation'}).then(p => {
+      setGeo(p.state === 'granted');
+      p.onchange = () => setGeo(p.state === 'granted');
       if (p.state === 'granted'){
         navigator.geolocation.getCurrentPosition(
           r => apply(r.coords.latitude, r.coords.longitude), ipFallback, {timeout: 5000});
