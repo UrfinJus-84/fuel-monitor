@@ -3829,18 +3829,40 @@
  },
  {
   "ts": "2026-12-08T07:32:59+07:00",
+  "station_index": 94.4,
+  "composite_fuel_index": 88.9,
+  "fuels": {
+   "92": {
+    "index": 87.5
+   },
+   "95": {
+    "index": 90.0
+   },
+   "98": {
+    "index": 100.0
+   },
+   "100": {
+    "index": 50.0
+   },
+   "ДТ": {
+    "index": 90.0
+   }
+  }
+ },
+ {
+  "ts": "2026-12-08T08:03:27+07:00",
   "total_stations": 49,
-  "marked": 9,
-  "marks24": 14,
+  "marked": 7,
+  "marks24": 11,
   "last_any": "2026-12-08 00:30:43",
   "status_counts": {
-   "yes": 8,
+   "yes": 6,
    "no": 0,
    "queue": 1,
    "low": 0,
    "limit": 0
   },
-  "station_index": 94.4,
+  "station_index": 92.9,
   "composite_fuel_index": 88.9,
   "fuels": {
    "92": {
@@ -3910,8 +3932,8 @@
    },
    "Лукойл": {
     "total": 7,
-    "marked": 5,
-    "avail": 5,
+    "marked": 4,
+    "avail": 4,
     "index": 100.0,
     "fuels": {
      "92": {
@@ -3973,9 +3995,9 @@
    },
    "Прочие": {
     "total": 25,
-    "marked": 1,
-    "avail": 1,
-    "index": 100.0,
+    "marked": 0,
+    "avail": 0,
+    "index": null,
     "fuels": {}
    }
   },
@@ -4004,35 +4026,35 @@
   }
  },
  {
-  "ts": "2026-12-08T08:03:27+07:00",
+  "ts": "2026-12-08T08:33:04+07:00",
   "total_stations": 49,
   "marked": 7,
-  "marks24": 11,
+  "marks24": 10,
   "last_any": "2026-12-08 00:30:43",
   "status_counts": {
    "yes": 6,
-   "no": 0,
-   "queue": 1,
+   "no": 1,
+   "queue": 0,
    "low": 0,
    "limit": 0
   },
-  "station_index": 92.9,
-  "composite_fuel_index": 88.9,
+  "station_index": 85.7,
+  "composite_fuel_index": 77.8,
   "fuels": {
    "92": {
     "base": 4,
     "avail": 3,
-    "queue": 1,
-    "empty": 0,
-    "index": 87.5,
+    "queue": 0,
+    "empty": 1,
+    "index": 75.0,
     "city_total": 9
    },
    "95": {
     "base": 5,
     "avail": 4,
-    "queue": 1,
-    "empty": 0,
-    "index": 90.0,
+    "queue": 0,
+    "empty": 1,
+    "index": 80.0,
     "city_total": 12
    },
    "98": {
@@ -4046,17 +4068,17 @@
    "100": {
     "base": 1,
     "avail": 0,
-    "queue": 1,
-    "empty": 0,
-    "index": 50.0,
+    "queue": 0,
+    "empty": 1,
+    "index": 0.0,
     "city_total": 2
    },
    "ДТ": {
     "base": 5,
     "avail": 4,
-    "queue": 1,
-    "empty": 0,
-    "index": 90.0,
+    "queue": 0,
+    "empty": 1,
+    "index": 80.0,
     "city_total": 14
    }
   },
@@ -4649,11 +4671,8 @@
      52.52457,
      85.26147
     ],
-    "status": "queue",
-    "fuels": [
-     "92",
-     "95"
-    ],
+    "status": "no",
+    "fuels": [],
     "catalog": [
      "92",
      "95",
@@ -4682,16 +4701,7 @@
       "2026-12-06"
      ]
     },
-    "comments": [
-     {
-      "d": "Сергей: этому бы чайнику счет выставить за потраченый просто так бензин, и ведь таких не единицы. и ведь опять выставил что есть бензин...",
-      "t": "07.12 22:35"
-     },
-     {
-      "d": "Дмитрий У.: всегда в это время у них закрыта она, откроется в 1-2:00. потом перерыв с 4:00-5:00, дальше опять все по накатанной и так каждый день",
-      "t": "07.12 22:34"
-     }
-    ]
+    "conflict": true
    },
    {
     "net": "Прочие",
