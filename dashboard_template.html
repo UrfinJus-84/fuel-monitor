@@ -115,9 +115,12 @@ header{
 /* выпадающий список городов в шапке */
 .citysel{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 8px;margin-top:6px;cursor:pointer}
 .citysel:hover{color:var(--accent);border-color:var(--accent)}
-.citynote{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--warn,#c90);margin-top:9px;margin-left:6px}
-/* чип состояния геолокации рядом с селектором города (как в окне «Заправиться») */
-#citygeo.geostate{margin-top:6px;margin-left:6px}
+/* селектор города + чип геолокации — неразрывная строка: плашка citynote
+   её не раздвигает, а всегда уходит строкой ниже (flex-basis:100%) */
+.cityline{display:inline-flex;align-items:center;gap:6px;margin-top:6px}
+.cityline .citysel{margin-top:0;min-width:0}
+.cityline .geostate{margin:0;flex:none}
+.citynote{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--warn,#c90);margin-top:9px;margin-left:6px;flex-basis:100%}
 /* модальное окно графика — шире стандартного */
 .chart-win{width:min(1000px,100%)}
 /* кнопка обновления, если данные старше часа */
