@@ -307,6 +307,9 @@ section{border:1px solid var(--border);background:var(--panel)}
 .qpill,.gq.warn{color:var(--warn);border:1px solid var(--warn)}
 .gq.ok{color:var(--ok);border:1px solid color-mix(in oklch, var(--ok) 55%, transparent)}
 .qpill.cf,.gq.cf{color:var(--crit);border:1px dashed var(--crit)}
+/* чип уверенности в адресных таблицах (точка + %) */
+.cchip{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;border-radius:999px;padding:1px 7px;margin-left:8px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;flex:none;vertical-align:1px}
+.cchip i{width:6px;height:6px;border-radius:50%;background:currentColor}
 /* последние отметки водителей под адресом в гео-окне */
 .gcm{display:block;font-family:var(--mono);font-size:10px;line-height:1.55;color:var(--text2);margin-top:1px}
 .gcm b{color:var(--text);font-weight:700}
@@ -491,6 +494,7 @@ footer p+p{margin-top:6px}
   <footer>
     <span class="label">Методика</span>
     <p>Индекс доступности (0–100) — взвешенная доля АЗС по статусам отметок водителей: «есть» = 1,0 · «очередь» = 0,5 · «лимит» = 0,4 · «мало» = 0,25 · «нет» = 0. Уровни: 70+ стабильно, 40–70 напряжённо, ниже 40 критично. Марочный индекс считается по заправкам, где марка есть в карточке или отмечалась водителями.</p>
+    <p>Чип с процентом у адреса АЗС — уверенность gdebenz в актуальности текущего статуса: учитывает и свежесть, и согласованность отметок водителей; со временем без новых отметок уверенность затухает. Зелёный — высокая (≥70%), жёлтый — средняя (≥50%), красный — низкая (≥35%), серый — очень низкая. Важно: процент относится к показанному статусу, каким бы он ни был — высокая уверенность у статуса «нет топлива» значит, что топлива там, скорее всего, действительно нет.</p>
     <p>Источник — народный агрегатор ГдеБЕНЗ (gdebenz.ru): статусы ставят сами водители, сервис их не проверяет. Данные — оперативный ориентир, а не официальная сводка сетей; наличие топлива уточняйте на месте. Страница обновляется автоматически каждые 30 минут, история хранится за последние 7 суток.</p>
     <p class="mono" style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-top:10px">Сформировано: __GEN_AT__ · всего снимков: __SNAP_COUNT__ · v__VERSION__</p>
   </footer>
@@ -985,6 +989,42 @@ function naviGo(lat, lon){
   window.location.href = app;
 }
 
+/* уверенность gdebenz в текущем статусе АЗС: базовая уверенность (cb) × затухание
+   по возрасту отметки; возраст считаем на момент просмотра, как на самом gdebenz.
+   Шкала и пороги повторяют их формулу: ≤8 ч — до −20%, к 24 ч — до −65%,
+   далее плавно к минимуму 15%; итог 5–90% с шагом 5 */
+const confCalc = st => {
+  const c = st.conf;
+  if (!c || !c.cb) return null;
+  const u = Date.parse(c.u || '');
+  const h = isNaN(u) ? 0 : Math.max(0, (Date.now() - u) / 36e5);
+  let a;
+  if (h <= 8) a = 1 - h/8*0.2;
+  else if (h <= 24) a = 0.8 - 0.45*(h-8)/16;
+  else a = Math.max(0.15, 0.35 - 0.004*(h-24));
+  const pct = Math.max(5, Math.min(90, 5*Math.round(100*c.cb*a/5)));
+  const [lbl, col] = pct >= 70 ? ['Высокая','var(--ok)']
+                   : pct >= 50 ? ['Средняя','var(--warn)']
+                   : pct >= 35 ? ['Низкая','var(--crit)']
+                   : ['Очень низкая','var(--text2)'];
+  return {pct, lbl, col, n: c.n || 0, sup: c.s || ''};
+};
+const ago = iso => {
+  const t = Date.parse(iso || '');
+  if (isNaN(t)) return '';
+  const m = Math.max(0, Math.round((Date.now() - t) / 6e4));
+  if (m < 1) return 'только что';
+  if (m < 60) return `${m} мин назад`;
+  return `${Math.round(m/60)} ч назад`;
+};
+const pluralN = (n, one, few, many) => (n%10===1 && n%100!==11) ? one : (n%10>=2 && n%10<=4 && (n%100<12 || n%100>14)) ? few : many;
+/* компактный чип уверенности для адресных таблиц */
+const confChip = st => {
+  const cf = confCalc(st);
+  if (!cf) return '';
+  return `<span class="cchip" style="color:${cf.col};background:color-mix(in oklch, ${cf.col} 12%, transparent)" title="Уверенность в актуальности статуса: ${cf.pct}% (${cf.lbl.toLowerCase()}) — шкала gdebenz"><i></i>${cf.pct}%</span>`;
+};
+
 function addrRows(list){
   if (!list.length) return '';
   const arr = list.slice().sort((a,b)=>((ST_ORD[a.status]??5)-(ST_ORD[b.status]??5)) || a.addr.localeCompare(b.addr,'ru'));
@@ -1003,7 +1043,7 @@ function addrRows(list){
       return `<span class="sfc">${c}</span>`;
     }).join('');
     const [lbl, cls] = ST_LBL[st.status] || ['нет отм.',''];
-    const q = (st.status==='queue' ? '<span class="qpill">очередь</span>' : '') + (st.conflict ? '<span class="qpill cf">спорно</span>' : '');
+    const q = (st.status==='queue' ? '<span class="qpill">очередь</span>' : '') + (st.conflict ? '<span class="qpill cf">спорно</span>' : '') + confChip(st);
     const nav = st.pos ? `<button class="ggo snav" type="button" data-lat="${st.pos[0]}" data-lon="${st.pos[1]}" title="маршрут в Яндекс Навигаторе">Навигатор&nbsp;→</button>` : '';
     return `<div class="stn dcols${marked?'':' un'}"><span class="saddr"><span class="sdot" style="background:${cls?`var(--${cls})`:'var(--border)'}"></span><span class="at" title="${st.addr.replace(/"/g,'')}">${st.addr}</span>${q}${nav}</span>${cells}<span class="sst ${cls}">${lbl}</span></div>`;
   }).join('');
@@ -1033,35 +1073,6 @@ document.addEventListener('click', e=>{
     return inb.length ? inb : base;
   };
   const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  /* уверенность gdebenz в текущем статусе АЗС: базовая уверенность (cb) × затухание
-     по возрасту отметки; возраст считаем на момент просмотра, как на самом gdebenz.
-     Шкала и пороги повторяют их формулу: ≤8 ч — до −20%, к 24 ч — до −65%,
-     далее плавно к минимуму 15%; итог 5–90% с шагом 5 */
-  const confCalc = st => {
-    const c = st.conf;
-    if (!c || !c.cb) return null;
-    const u = Date.parse(c.u || '');
-    const h = isNaN(u) ? 0 : Math.max(0, (Date.now() - u) / 36e5);
-    let a;
-    if (h <= 8) a = 1 - h/8*0.2;
-    else if (h <= 24) a = 0.8 - 0.45*(h-8)/16;
-    else a = Math.max(0.15, 0.35 - 0.004*(h-24));
-    const pct = Math.max(5, Math.min(90, 5*Math.round(100*c.cb*a/5)));
-    const [lbl, col] = pct >= 70 ? ['Высокая','var(--ok)']
-                     : pct >= 50 ? ['Средняя','var(--warn)']
-                     : pct >= 35 ? ['Низкая','var(--crit)']
-                     : ['Очень низкая','var(--text2)'];
-    return {pct, lbl, col, n: c.n || 0, sup: c.s || ''};
-  };
-  const ago = iso => {
-    const t = Date.parse(iso || '');
-    if (isNaN(t)) return '';
-    const m = Math.max(0, Math.round((Date.now() - t) / 6e4));
-    if (m < 1) return 'только что';
-    if (m < 60) return `${m} мин назад`;
-    return `${Math.round(m/60)} ч назад`;
-  };
-  const pluralN = (n, one, few, many) => (n%10===1 && n%100!==11) ? one : (n%10>=2 && n%10<=4 && (n%100<12 || n%100>14)) ? few : many;
   const rowHTML = (st, dist) => {
     const eff = st.fuels.length ? st.fuels : (st.catalog||[]);
     const chips = FO.map(f=>{

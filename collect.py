@@ -530,6 +530,50 @@ def collect_city(cfg):
     n_cmts = sum(1 for st in cands if st["comments"])
     if n_cmts or n_fix:
         print(f"  comments fetched for {n_cmts} stations, conflict marks: {n_fix}", flush=True)
+    # Уверенность gdebenz для станций БЕЗ карточки (статусы «нет»/«мало»/не
+    # кандидаты): /api/nearby отдаёт confidence_base + last_at списком, но
+    # радиус ограничен ~15 км — опрашиваем центры ячеек сетки поверх bbox
+    # (сторона ячейки ≤ 19 км, полудиагональ ≤ 13,5 км < 15). Запросов мало
+    # (1–9 на город), станции-кандидаты не трогаем — у них conf из карточки
+    # (точнее: есть confirmationsFresh и время последнего подтверждения).
+    try:
+        lat1, lon1, lat2, lon2 = cfg["bbox"]
+        km_lat = (lat2 - lat1) * 111
+        km_lon = (lon2 - lon1) * 111 * math.cos(math.radians((lat1 + lat2) / 2))
+        nx = max(1, math.ceil(km_lon / 19))
+        ny = max(1, math.ceil(km_lat / 19))
+        nb_map = {}
+        for iy in range(ny):
+            for ix in range(nx):
+                clat = lat1 + (lat2 - lat1) * (iy + 0.5) / ny
+                clon = lon1 + (lon2 - lon1) * (ix + 0.5) / nx
+                try:
+                    d = get(f"{BASE}/api/nearby?lat={clat:.5f}&lon={clon:.5f}&radius=15")
+                except Exception:
+                    continue
+                for s in (d.get("stations") or []):
+                    cb = s.get("confidence_base")
+                    if not isinstance(cb, (int, float)) or cb <= 0:
+                        continue
+                    try:
+                        dt = datetime.strptime(str(s.get("last_at") or "")[:19],
+                                               "%Y-%m-%d %H:%M:%S")
+                    except ValueError:
+                        continue
+                    nb_map[str(s.get("osm_id"))] = {
+                        "cb": round(float(cb), 4),
+                        "n": 0,  # у nearby нет разбивки «меток за 8 ч»
+                        "u": dt.replace(tzinfo=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    }
+        n_nb = 0
+        for st in stations_out:
+            if "conf" not in st and st["oid"] in nb_map:
+                st["conf"] = nb_map[st["oid"]]
+                n_nb += 1
+        if n_nb:
+            print(f"  nearby confidence [{cfg['key']}]: +{n_nb} АЗС (точек {nx * ny})", flush=True)
+    except Exception as e:
+        print(f"  nearby confidence [{cfg['key']}]: пропуск ({e})", flush=True)
     # дедупликация дублей одной АЗС из OSM (node+way) по паре сеть+адрес:
     # статус предпочитаем отмеченный, марки объединяем, цены — посвежее
     merged, morder = {}, []
