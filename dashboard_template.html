@@ -301,7 +301,7 @@ section{border:1px solid var(--border);background:var(--panel)}
 .geo-sub{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--text2);text-transform:uppercase;margin-top:4px}
 .geo-side{display:flex;gap:6px;align-items:center;flex:none;flex-wrap:wrap;justify-content:flex-end}
 .geo-list{overflow-y:auto;padding:6px 16px 10px}
-.gst{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed color-mix(in oklch, var(--border) 60%, transparent)}
+.gst{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:8px 0;border-bottom:1px dashed color-mix(in oklch, var(--border) 60%, transparent)}
 .gst:last-child{border-bottom:none}
 .gdist{font-family:var(--mono);font-size:12.5px;font-weight:700;min-width:66px;flex:none}
 .gdist.none{color:var(--text2);font-weight:400}
@@ -334,6 +334,9 @@ section{border:1px solid var(--border);background:var(--panel)}
 .gcm b{color:var(--text);font-weight:700}
 /* блок «Уверенность» в карточке гео-окна (как шкала уверенности gdebenz) */
 .gconf{display:block;margin-top:5px;background:var(--inset);border:1px solid var(--border);border-radius:8px;padding:7px 10px;max-width:430px}
+/* в окне «Заправиться» — своя строка на всю ширину: ширина блока одинаковая
+   у всех АЗС и не зависит от числа чипов марок в строке */
+.gst>.gconf{flex:1 1 100%;max-width:none;margin:6px 0 2px}
 .gc-top{display:flex;justify-content:space-between;align-items:baseline}
 .gc-cap{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--text2)}
 .gc-pct{font-family:var(--mono);font-size:13px;font-weight:700}
@@ -344,6 +347,10 @@ section{border:1px solid var(--border);background:var(--panel)}
 @media (max-width:720px){
   .geo-ov{padding:0}
   .geo-win{max-height:100vh;min-height:100vh;border-left:none;border-right:none}
+  /* заголовок модалки — на всю ширину, чипы строкой ниже (иначе тайтл
+     сжимается в узкую колонку и переносится по словам) */
+  .geo-head{flex-wrap:wrap}
+  .geo-head>div:first-child{flex:1 1 100%}
   /* маленькая модалка (уверенность) — плавающей карточкой, чтобы фон
      оставался виден и клик мимо закрывал её */
   #confov{padding:6vh 12px 12px}
@@ -1161,7 +1168,7 @@ document.addEventListener('click', e=>{
     /* шкала уверенности — если сборщик привёз confidenceBase из карточки АЗС */
     const cf = confCalc(st);
     const confHtml = cf ? `<span class="gconf"><span class="gc-top"><span class="gc-cap">Уверенность</span><span class="gc-pct" style="color:${cf.col}">${cf.pct}%</span></span><span class="gc-track"><i style="width:${cf.pct}%;background:${cf.col}"></i></span><span class="gc-sub"><b style="color:${cf.col}">${cf.lbl}</b> · ≈ ${Math.max(1, Math.min(10, Math.round(cf.pct/10)))} из 10 подтверждается${cf.n ? ` · на основе ${cf.n} ${pluralN(cf.n,'метки','меток','меток')} за 8 ч` : ''}${cf.sup ? ` · подтверждали ${ago(cf.sup)}` : ''}</span></span>` : '';
-    return `<div class="gst">${dHtml}<span class="gmain"><span class="gnet">${st.net}${qHtml}</span><span class="gaddr">${st.addr}</span>${cmts}${confHtml}</span><span class="gside"><span class="gfl">${chips}</span><button class="ggo" type="button" data-lat="${st.pos[0]}" data-lon="${st.pos[1]}">Навигатор&nbsp;→</button></span></div>`;
+    return `<div class="gst">${dHtml}<span class="gmain"><span class="gnet">${st.net}${qHtml}</span><span class="gaddr">${st.addr}</span>${cmts}</span><span class="gside"><span class="gfl">${chips}</span><button class="ggo" type="button" data-lat="${st.pos[0]}" data-lon="${st.pos[1]}">Навигатор&nbsp;→</button></span>${confHtml}</div>`;
   };
   listEl.addEventListener('click', e => {
     const b = e.target.closest('.ggo');
