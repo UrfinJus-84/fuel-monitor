@@ -277,10 +277,15 @@ def fetch_card(oid):
                     conf[dst] = dt.replace(tzinfo=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
                 except ValueError:
                     pass
+        fc = d.get("freshConflict")
+        fconf = None
+        if isinstance(fc, dict) and fc.get("status"):
+            fconf = {"s": str(fc["status"]), "m": int(fc.get("ageMin") or 0)}
         return {
             "status": str(d.get("status") or ""),
             "fuels": norm_fuels(d.get("fuelsNow")),
-            "conflict": bool(d.get("freshConflict")),
+            "conflict": bool(fconf),
+            "fconf": fconf,
             "conf": conf,
         }
     except Exception:
@@ -495,8 +500,10 @@ def prepare_city(cfg, stations, live):
             "prices": pr,
             "comments": [],
             # «спорно»: отметки водителей противоречат друг другу
-            # (в /api/stations поле conflict = конфликтующий статус или None)
+            # (в /api/stations поле conflict = конфликтующий статус или None;
+            # сохраняем сам статус — фронт показывает «свежая отметка: НЕТ»)
             "conflict": bool(s.get("conflict")),
+            "fconf": {"s": str(s["conflict"])} if s.get("conflict") else None,
         })
         # вне городской черты (полигон OSM): в таблице остаётся,
         # но фронт не предложит её в окне «Заправиться»
@@ -546,6 +553,9 @@ def apply_cards(ctx):
                 st["conflict"] = True
             if card["conflict"]:
                 st["conflict"] = True
+                if card.get("fconf"):
+                    # карточная версия точнее bbox-овской: есть возраст отметки
+                    st["fconf"] = card["fconf"]
     n_fix = sum(1 for st in stations_out if st.get("conflict"))
     n_cmts = sum(1 for st in cands if st["comments"])
     if n_cmts or n_fix:
@@ -599,6 +609,10 @@ def save_city(ctx):
         if not old["oob"]:
             old.pop("oob", None)
         old["conflict"] = bool(old.get("conflict") or st.get("conflict"))
+        # fconf: предпочитаем вариант с возрастом отметки (из карточки)
+        fc_new, fc_old = st.get("fconf"), old.get("fconf")
+        if fc_new and (not fc_old or ("m" in fc_new and "m" not in fc_old)):
+            old["fconf"] = fc_new
         if st.get("conf") and (not old.get("conf")
                                or st["conf"].get("cb", 0) > old["conf"].get("cb", 0)):
             old["conf"] = st["conf"]
@@ -610,6 +624,8 @@ def save_city(ctx):
         st.pop("oid", None)
         if not st.get("conflict"):
             st.pop("conflict", None)
+        if not st.get("fconf"):
+            st.pop("fconf", None)
         for c in st.get("comments") or []:
             c.pop("_u", None)
         if not st["comments"]:
