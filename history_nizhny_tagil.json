@@ -287,6 +287,28 @@
  },
  {
   "ts": "2026-12-09T23:33:09+05:00",
+  "station_index": 100.0,
+  "composite_fuel_index": 85.7,
+  "fuels": {
+   "92": {
+    "index": 100.0
+   },
+   "95": {
+    "index": 100.0
+   },
+   "98": {
+    "index": 0.0
+   },
+   "100": {
+    "index": 50.0
+   },
+   "ДТ": {
+    "index": 84.6
+   }
+  }
+ },
+ {
+  "ts": "2026-12-09T23:44:34+05:00",
   "total_stations": 50,
   "marked": 17,
   "marks24": 30,
@@ -522,11 +544,11 @@
   }
  },
  {
-  "ts": "2026-12-09T23:44:34+05:00",
+  "ts": "2026-12-09T23:55:08+05:00",
   "total_stations": 50,
   "marked": 17,
   "marks24": 30,
-  "last_any": "2026-12-09 17:56:49",
+  "last_any": "2026-12-09 18:14:01",
   "status_counts": {
    "yes": 17,
    "no": 0,
@@ -535,15 +557,15 @@
    "limit": 0
   },
   "station_index": 100.0,
-  "composite_fuel_index": 85.7,
+  "composite_fuel_index": 85.1,
   "fuels": {
    "92": {
-    "base": 14,
-    "avail": 14,
+    "base": 13,
+    "avail": 13,
     "queue": 0,
     "empty": 0,
     "index": 100.0,
-    "city_total": 25
+    "city_total": 24
    },
    "95": {
     "base": 14,
@@ -570,12 +592,12 @@
     "city_total": 7
    },
    "ДТ": {
-    "base": 13,
-    "avail": 11,
+    "base": 12,
+    "avail": 10,
     "queue": 0,
     "empty": 2,
-    "index": 84.6,
-    "city_total": 23
+    "index": 83.3,
+    "city_total": 22
    }
   },
   "networks": {
@@ -696,18 +718,7 @@
     "marked": 1,
     "avail": 1,
     "index": 100.0,
-    "fuels": {
-     "92": {
-      "avail": 1,
-      "base": 1,
-      "index": 100.0
-     },
-     "ДТ": {
-      "avail": 1,
-      "base": 1,
-      "index": 100.0
-     }
-    }
+    "fuels": {}
    },
    "Прочие": {
     "total": 34,
@@ -2285,10 +2296,7 @@
      60.08027
     ],
     "status": "yes",
-    "fuels": [
-     "92",
-     "ДТ"
-    ],
+    "fuels": [],
     "catalog": [],
     "prices": {
      "92": [
@@ -2306,9 +2314,8 @@
     },
     "conf": {
      "cb": 0.35,
-     "n": 1,
-     "u": "2026-12-09T15:40:23Z",
-     "s": "2026-12-09T15:40:23Z"
+     "n": 0,
+     "u": "2026-12-09T15:40:23Z"
     }
    }
   ]
