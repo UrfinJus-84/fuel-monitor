@@ -292,6 +292,38 @@ def fetch_card(oid):
         return None
 
 
+def fetch_recent_fuels(oid):
+    """Марки топлива из ленты отметок /api/comments/<oid>/recent — для станций
+    «есть»/«очередь», у которых перечень марок пуст И в списке, И в карточке
+    (fuelsNow агрегируется не из всех отметок: отметка «есть · ДТ» оставляет
+    fuelsNow пустым). Без этого фронт по fallback'у рисует весь каталог как
+    доступный, хотя водители указывали конкретные марки. Берём самую свежую
+    отметку «есть»/«очередь» с перечнем марок не старше 48 ч.
+    detail вида «92, ДТ · Очередь до 15 мин» — марки до «·»."""
+    try:
+        d = get(f"{BASE}/api/comments/{oid}/recent?limit=12")
+        items = d if isinstance(d, list) else (d.get("items") or d.get("comments") or [])
+        now = datetime.now(timezone.utc)
+        for c in items:  # лента от новых к старым
+            if str(c.get("status")) not in ("yes", "queue"):
+                continue
+            fuels = [f for f in FUELS
+                     if f in norm_fuels(str(c.get("detail") or "").split("·")[0])]
+            if not fuels:
+                continue
+            try:
+                dt = datetime.strptime(str(c.get("created_at") or "")[:19],
+                                       "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+                if (now - dt).total_seconds() > 48 * 3600:
+                    continue
+            except ValueError:
+                pass
+            return fuels
+        return None
+    except Exception:
+        return None
+
+
 def fetch_chat(oid, tz_city):
     """Последние 2 текстовых комментария водителей (вкладка «Комментарии»
     в карточке АЗС) — живые реплики («Только дизель», «Всё есть, но очередь»).
@@ -709,6 +741,31 @@ def main():
                 print(f"FAIL {cfg['key']} ({cfg['name']}): {e}", flush=True)
                 failed.append(cfg["key"])
             # live некритичен: собираем без него (как раньше)
+
+    # ── фаза 1.5: у части станций статус «есть»/«очередь» без перечня марок
+    # (fuels_now пуст; fuelsNow в карточке тоже агрегируется не из всех отметок:
+    # отметка «есть · ДТ» оставляет его пустым). Добираем марки из ленты отметок
+    # ДО prepare_city — иначе и строки, и все агрегаты по fallback'у считают
+    # доступным весь каталог, хотя водители указывали, например, только ДТ ──
+    rf_futs = {}
+    for cfg in CITIES:
+        if cfg["key"] in failed:
+            continue
+        seen = set()
+        for s in (basics.get(cfg["key"]) or {}).get("stations") or []:
+            oid = str(s.get("osm_id"))
+            if (oid not in seen and str(s.get("status")) in ("yes", "queue")
+                    and not norm_fuels(s.get("fuels_now"))):
+                seen.add(oid)
+                rf_futs[ex.submit(fetch_recent_fuels, oid)] = s
+    n_rf = 0
+    for fut, s in rf_futs.items():
+        fuels = fut.result()
+        if fuels:
+            s["fuels_now"] = ",".join(fuels)
+            n_rf += 1
+    if rf_futs:
+        print(f"  recent-feed fuels: марки уточнены у {n_rf} АЗС из {len(rf_futs)} без перечня", flush=True)
 
     # ── фаза 2: обработка без сети (индексы, сети/районы, кандидаты) ──
     ctxs = []
