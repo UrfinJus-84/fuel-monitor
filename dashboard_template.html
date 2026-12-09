@@ -128,11 +128,12 @@ header{
 .live{
   display:flex;align-items:center;gap:8px;padding:5px 12px;border:1px solid var(--border);
   font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--text2);
+  margin-left:auto /* правый якорь — ширина блока бренда (длина чипа геолокации) не сдвигает плашку */
 }
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 1.5s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 oklch(0.77 0.16 162 / .5)}50%{opacity:.55;box-shadow:0 0 0 5px transparent}}
 /* переключатель темы */
-.theme-sw{display:inline-flex;gap:2px;border:1px solid var(--border);padding:2px;background:var(--panel);margin-left:auto}
+.theme-sw{display:inline-flex;gap:2px;border:1px solid var(--border);padding:2px;background:var(--panel)}
 .tbtn{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);background:transparent;border:1px solid transparent;padding:5px 10px;cursor:pointer;min-height:30px;transition:all .15s ease}
 .tbtn:hover{color:var(--text);border-color:var(--border)}
 .tbtn.on{color:var(--accent);border-color:var(--accent);background:color-mix(in oklch, var(--accent) 12%, transparent)}
@@ -643,7 +644,8 @@ const CITY_KEY = '__CITY_KEY__';
     btn.textContent = 'определяем…';
     navigator.geolocation.getCurrentPosition(
       r => { setGeo(true); apply(r.coords.latitude, r.coords.longitude, {force: true}); },
-      () => { setGeo(false); btn.textContent = 'геолокация недоступна — откройте сайт в Safari/Chrome'; },
+      () => { setGeo(false); btn.textContent = 'геолокация недоступна';
+              btn.title = 'Геолокация недоступна — откройте сайт в Safari/Chrome и разрешите доступ к геопозиции'; },
       {timeout: 8000});
   });
   const ipFallback = () => {
@@ -663,6 +665,21 @@ const CITY_KEY = '__CITY_KEY__';
     }).catch(ipFallback);
   } else ipFallback();
 })();
+
+/* блокировка прокрутки под модалками без сдвига контента: компенсируем ширину
+   исчезнувшего скроллбара паддингом (на десктопе с классическим скроллбаром
+   иначе вся страница прыгает вправо на ~15px) */
+const scrollLock = on => {
+  const b = document.body;
+  if (on){
+    const sw = window.innerWidth - document.documentElement.clientWidth;
+    if (sw > 0) b.style.paddingRight = sw + 'px';
+    b.style.overflow = 'hidden';
+  } else {
+    b.style.overflow = '';
+    b.style.paddingRight = '';
+  }
+};
 
 const H = DATA.history, FN = DATA.fuelNames, FO = DATA.fuelOrder;
 const last = H[H.length-1], prev = H.length>1 ? H[H.length-2] : null;
@@ -972,8 +989,8 @@ const vis = Object.fromEntries(SERIES.map(k=>[k,true]));
 
   /* модальное окно графика: кнопка в шапке, Esc, клик по фону */
   const chartOv = document.getElementById('chartov');
-  const chartOpen = () => { chartOv.hidden = false; document.body.style.overflow = 'hidden'; draw(); };
-  const chartClose = () => { chartOv.hidden = true; document.body.style.overflow = ''; tip.style.display = 'none'; };
+  const chartOpen = () => { chartOv.hidden = false; scrollLock(true); draw(); };
+  const chartClose = () => { chartOv.hidden = true; scrollLock(false); tip.style.display = 'none'; };
   document.getElementById('chartbtn').addEventListener('click', chartOpen);
   document.getElementById('chartx').addEventListener('click', chartClose);
   chartOv.addEventListener('click', e => { if (e.target === chartOv) chartClose(); });
@@ -1197,8 +1214,8 @@ document.addEventListener('click', e=>{
       {enableHighAccuracy: false, timeout: 10000, maximumAge: 120000}
     );
   };
-  const open = () => { ov.hidden = false; document.body.style.overflow = 'hidden'; if (!listEl.dataset.done){ listEl.dataset.done = '1'; ask(); } };
-  const close = () => { ov.hidden = true; document.body.style.overflow = ''; };
+  const open = () => { ov.hidden = false; scrollLock(true); if (!listEl.dataset.done){ listEl.dataset.done = '1'; ask(); } };
+  const close = () => { ov.hidden = true; scrollLock(false); };
   btn.addEventListener('click', open);
   document.getElementById('geox').addEventListener('click', close);
   document.getElementById('georetry').addEventListener('click', ask);
@@ -1212,7 +1229,7 @@ document.addEventListener('click', e=>{
   const ov = document.getElementById('confov'), sub = document.getElementById('conf-sub'),
         body = document.getElementById('confbody');
   if (!ov) return;
-  const close = () => { ov.hidden = true; document.body.style.overflow = ''; };
+  const close = () => { ov.hidden = true; scrollLock(false); };
   const openConf = st => {
     const cf = confCalc(st);
     if (!cf) return;
@@ -1234,7 +1251,7 @@ document.addEventListener('click', e=>{
       fcLine +
       `<span class="gconf"><span class="gc-top"><span class="gc-cap">Уверенность</span><span class="gc-pct" style="color:${cf.col}">${cf.pct}%</span></span><span class="gc-track"><i style="width:${cf.pct}%;background:${cf.col}"></i></span><span class="gc-sub">${bits.join(' · ')}</span></span>`;
     ov.hidden = false;
-    document.body.style.overflow = 'hidden';
+    scrollLock(true);
   };
   document.addEventListener('click', e => {
     const chip = e.target.closest('.cchip');
