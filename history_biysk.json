@@ -683,6 +683,28 @@
  },
  {
   "ts": "2026-12-10T09:35:07+07:00",
+  "station_index": 100.0,
+  "composite_fuel_index": 50.0,
+  "fuels": {
+   "92": {
+    "index": 100.0
+   },
+   "95": {
+    "index": 50.0
+   },
+   "98": {
+    "index": 0.0
+   },
+   "100": {
+    "index": 0.0
+   },
+   "ДТ": {
+    "index": 25.0
+   }
+  }
+ },
+ {
+  "ts": "2026-12-10T10:05:41+07:00",
   "total_stations": 49,
   "marked": 5,
   "marks24": 11,
@@ -858,42 +880,42 @@
   }
  },
  {
-  "ts": "2026-12-10T10:05:41+07:00",
+  "ts": "2026-12-10T10:36:07+07:00",
   "total_stations": 49,
-  "marked": 5,
-  "marks24": 11,
-  "last_any": "2026-12-10 02:29:28",
+  "marked": 4,
+  "marks24": 10,
+  "last_any": "2026-12-10 02:52:37",
   "status_counts": {
-   "yes": 5,
+   "yes": 4,
    "no": 0,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
   "station_index": 100.0,
-  "composite_fuel_index": 50.0,
+  "composite_fuel_index": 75.0,
   "fuels": {
    "92": {
-    "base": 5,
-    "avail": 5,
+    "base": 4,
+    "avail": 4,
     "queue": 0,
     "empty": 0,
     "index": 100.0,
     "city_total": 11
    },
    "95": {
-    "base": 4,
-    "avail": 2,
+    "base": 3,
+    "avail": 3,
     "queue": 0,
-    "empty": 2,
-    "index": 50.0,
+    "empty": 0,
+    "index": 100.0,
     "city_total": 12
    },
    "98": {
-    "base": 2,
+    "base": 1,
     "avail": 0,
     "queue": 0,
-    "empty": 2,
+    "empty": 1,
     "index": 0.0,
     "city_total": 5
    },
@@ -906,11 +928,11 @@
     "city_total": 2
    },
    "ДТ": {
-    "base": 4,
-    "avail": 1,
+    "base": 3,
+    "avail": 2,
     "queue": 0,
-    "empty": 3,
-    "index": 25.0,
+    "empty": 1,
+    "index": 66.7,
     "city_total": 14
    }
   },
@@ -940,28 +962,28 @@
    },
    "Лукойл": {
     "total": 7,
-    "marked": 3,
-    "avail": 3,
-    "index": 44.4,
+    "marked": 2,
+    "avail": 2,
+    "index": 60.0,
     "fuels": {
      "92": {
-      "avail": 3,
-      "base": 3,
+      "avail": 2,
+      "base": 2,
       "index": 100.0
      },
      "95": {
       "avail": 1,
-      "base": 2,
-      "index": 50.0
+      "base": 1,
+      "index": 100.0
      },
      "98": {
       "avail": 0,
-      "base": 2,
+      "base": 1,
       "index": 0.0
      },
      "ДТ": {
       "avail": 0,
-      "base": 2,
+      "base": 1,
       "index": 0.0
      }
     }
@@ -970,7 +992,7 @@
     "total": 2,
     "marked": 1,
     "avail": 1,
-    "index": 25.0,
+    "index": 75.0,
     "fuels": {
      "92": {
       "avail": 1,
@@ -978,9 +1000,9 @@
       "index": 100.0
      },
      "95": {
-      "avail": 0,
+      "avail": 1,
       "base": 1,
-      "index": 0.0
+      "index": 100.0
      },
      "100": {
       "avail": 0,
@@ -988,9 +1010,9 @@
       "index": 0.0
      },
      "ДТ": {
-      "avail": 0,
+      "avail": 1,
       "base": 1,
-      "index": 0.0
+      "index": 100.0
      }
     }
    },
@@ -1263,7 +1285,8 @@
     ],
     "status": "yes",
     "fuels": [
-     "92"
+     "92",
+     "95"
     ],
     "catalog": [
      "95",
@@ -1283,6 +1306,11 @@
       92.9,
       "2026-11-24"
      ]
+    },
+    "conf": {
+     "cb": 0.35,
+     "n": 1,
+     "u": "2026-12-10T02:43:31Z"
     }
    },
    {
@@ -1328,11 +1356,8 @@
      52.5122,
      85.17212
     ],
-    "status": "yes",
-    "fuels": [
-     "92",
-     "95"
-    ],
+    "status": "",
+    "fuels": [],
     "catalog": [
      "92",
      "95",
@@ -1510,7 +1535,9 @@
     ],
     "status": "yes",
     "fuels": [
-     "92"
+     "92",
+     "95",
+     "ДТ"
     ],
     "catalog": [
      "92",
@@ -1542,7 +1569,14 @@
     },
     "conflict": true,
     "fconf": {
-     "s": "no"
+     "s": "no",
+     "m": 83
+    },
+    "conf": {
+     "cb": 0.3732,
+     "n": 4,
+     "u": "2026-12-10T02:52:37Z",
+     "s": "2026-12-09T22:15:25Z"
     }
    },
    {
@@ -2080,10 +2114,10 @@
      ]
     },
     "conf": {
-     "cb": 0.7104,
-     "n": 2,
-     "u": "2026-12-10T01:18:40Z",
-     "s": "2026-12-10T01:18:40Z"
+     "cb": 0.8359,
+     "n": 3,
+     "u": "2026-12-10T02:29:28Z",
+     "s": "2026-12-10T02:29:28Z"
     }
    },
    {
