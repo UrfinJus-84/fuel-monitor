@@ -4203,10 +4203,32 @@
  },
  {
   "ts": "2026-12-12T21:04:15+05:00",
+  "station_index": 100.0,
+  "composite_fuel_index": 71.4,
+  "fuels": {
+   "92": {
+    "index": 71.4
+   },
+   "95": {
+    "index": 57.1
+   },
+   "98": {
+    "index": null
+   },
+   "100": {
+    "index": 0.0
+   },
+   "ДТ": {
+    "index": 100.0
+   }
+  }
+ },
+ {
+  "ts": "2026-12-12T21:37:11+05:00",
   "total_stations": 14,
   "marked": 7,
-  "marks24": 648,
-  "last_any": "2026-12-12 15:57:28",
+  "marks24": 637,
+  "last_any": "2026-12-12 16:29:35",
   "status_counts": {
    "yes": 7,
    "no": 0,
@@ -4215,7 +4237,7 @@
    "limit": 0
   },
   "station_index": 100.0,
-  "composite_fuel_index": 71.4,
+  "composite_fuel_index": 70.0,
   "fuels": {
    "92": {
     "base": 7,
@@ -4226,12 +4248,12 @@
     "city_total": 7
    },
    "95": {
-    "base": 7,
-    "avail": 4,
+    "base": 6,
+    "avail": 3,
     "queue": 0,
     "empty": 3,
-    "index": 57.1,
-    "city_total": 7
+    "index": 50.0,
+    "city_total": 6
    },
    "98": {
     "base": 0,
@@ -4314,7 +4336,7 @@
     "total": 11,
     "marked": 4,
     "avail": 4,
-    "index": 81.8,
+    "index": 80.0,
     "fuels": {
      "92": {
       "avail": 3,
@@ -4322,9 +4344,9 @@
       "index": 75.0
      },
      "95": {
-      "avail": 3,
-      "base": 4,
-      "index": 75.0
+      "avail": 2,
+      "base": 3,
+      "index": 66.7
      },
      "ДТ": {
       "avail": 3,
@@ -4359,11 +4381,11 @@
   }
  },
  {
-  "ts": "2026-12-12T21:37:11+05:00",
+  "ts": "2026-12-12T22:05:16+05:00",
   "total_stations": 14,
   "marked": 7,
-  "marks24": 637,
-  "last_any": "2026-12-12 16:29:35",
+  "marks24": 634,
+  "last_any": "2026-12-12 17:00:00",
   "status_counts": {
    "yes": 7,
    "no": 0,
@@ -4706,7 +4728,7 @@
     "conflict": true,
     "fconf": {
      "s": "queue",
-     "m": 29
+     "m": 59
     },
     "conf": {
      "cb": 0.6,
@@ -4951,12 +4973,7 @@
      "95",
      "ДТ"
     ],
-    "prices": {},
-    "conf": {
-     "cb": 0.35,
-     "n": 1,
-     "u": "2026-12-12T08:55:16Z"
-    }
+    "prices": {}
    }
   ]
  }
