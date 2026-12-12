@@ -2575,34 +2575,56 @@
  },
  {
   "ts": "2026-12-12T08:05:16+05:00",
+  "station_index": 100.0,
+  "composite_fuel_index": 46.7,
+  "fuels": {
+   "92": {
+    "index": 80.0
+   },
+   "95": {
+    "index": 20.0
+   },
+   "98": {
+    "index": null
+   },
+   "100": {
+    "index": null
+   },
+   "ДТ": {
+    "index": 40.0
+   }
+  }
+ },
+ {
+  "ts": "2026-12-12T08:33:58+05:00",
   "total_stations": 8,
-  "marked": 5,
-  "marks24": 12,
+  "marked": 4,
+  "marks24": 11,
   "last_any": "2026-12-11 22:23:48",
   "status_counts": {
-   "yes": 5,
+   "yes": 4,
    "no": 0,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
   "station_index": 100.0,
-  "composite_fuel_index": 46.7,
+  "composite_fuel_index": 50.0,
   "fuels": {
    "92": {
-    "base": 5,
+    "base": 4,
     "avail": 4,
     "queue": 0,
-    "empty": 1,
-    "index": 80.0,
+    "empty": 0,
+    "index": 100.0,
     "city_total": 5
    },
    "95": {
-    "base": 5,
+    "base": 4,
     "avail": 1,
     "queue": 0,
-    "empty": 4,
-    "index": 20.0,
+    "empty": 3,
+    "index": 25.0,
     "city_total": 5
    },
    "98": {
@@ -2622,11 +2644,11 @@
     "city_total": 0
    },
    "ДТ": {
-    "base": 5,
-    "avail": 2,
+    "base": 4,
+    "avail": 1,
     "queue": 0,
     "empty": 3,
-    "index": 40.0,
+    "index": 25.0,
     "city_total": 5
    }
   },
@@ -2656,26 +2678,10 @@
    },
    "Лукойл": {
     "total": 1,
-    "marked": 1,
-    "avail": 1,
-    "index": 33.3,
-    "fuels": {
-     "92": {
-      "avail": 0,
-      "base": 1,
-      "index": 0.0
-     },
-     "95": {
-      "avail": 0,
-      "base": 1,
-      "index": 0.0
-     },
-     "ДТ": {
-      "avail": 1,
-      "base": 1,
-      "index": 100.0
-     }
-    }
+    "marked": 0,
+    "avail": 0,
+    "index": null,
+    "fuels": {}
    },
    "Прочие": {
     "total": 3,
@@ -2706,10 +2712,10 @@
   }
  },
  {
-  "ts": "2026-12-12T08:33:58+05:00",
+  "ts": "2026-12-12T09:04:23+05:00",
   "total_stations": 8,
   "marked": 4,
-  "marks24": 11,
+  "marks24": 9,
   "last_any": "2026-12-11 22:23:48",
   "status_counts": {
    "yes": 4,
