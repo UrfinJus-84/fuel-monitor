@@ -4467,6 +4467,28 @@
  },
  {
   "ts": "2026-12-14T06:39:14+05:00",
+  "station_index": 100.0,
+  "composite_fuel_index": 42.6,
+  "fuels": {
+   "92": {
+    "index": 94.7
+   },
+   "95": {
+    "index": 11.8
+   },
+   "98": {
+    "index": 0.0
+   },
+   "100": {
+    "index": 0.0
+   },
+   "ДТ": {
+    "index": 33.3
+   }
+  }
+ },
+ {
+  "ts": "2026-12-14T07:05:48+05:00",
   "total_stations": 65,
   "marked": 20,
   "marks24": 23,
@@ -4684,35 +4706,35 @@
   }
  },
  {
-  "ts": "2026-12-14T07:05:48+05:00",
+  "ts": "2026-12-14T07:34:39+05:00",
   "total_stations": 65,
-  "marked": 20,
-  "marks24": 23,
+  "marked": 19,
+  "marks24": 22,
   "last_any": "2026-12-13 21:28:24",
   "status_counts": {
-   "yes": 20,
+   "yes": 19,
    "no": 0,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
   "station_index": 100.0,
-  "composite_fuel_index": 42.6,
+  "composite_fuel_index": 41.4,
   "fuels": {
    "92": {
-    "base": 19,
-    "avail": 18,
+    "base": 18,
+    "avail": 17,
     "queue": 0,
     "empty": 1,
-    "index": 94.7,
+    "index": 94.4,
     "city_total": 38
    },
    "95": {
-    "base": 17,
+    "base": 16,
     "avail": 2,
     "queue": 0,
-    "empty": 15,
-    "index": 11.8,
+    "empty": 14,
+    "index": 12.5,
     "city_total": 33
    },
    "98": {
@@ -4732,11 +4754,11 @@
     "city_total": 7
    },
    "ДТ": {
-    "base": 18,
-    "avail": 6,
+    "base": 17,
+    "avail": 5,
     "queue": 0,
     "empty": 12,
-    "index": 33.3,
+    "index": 29.4,
     "city_total": 35
    }
   },
@@ -4822,18 +4844,18 @@
    },
    "Роснефть": {
     "total": 13,
-    "marked": 10,
-    "avail": 10,
-    "index": 41.9,
+    "marked": 9,
+    "avail": 9,
+    "index": 39.3,
     "fuels": {
      "92": {
-      "avail": 10,
-      "base": 10,
+      "avail": 9,
+      "base": 9,
       "index": 100.0
      },
      "95": {
       "avail": 0,
-      "base": 8,
+      "base": 7,
       "index": 0.0
      },
      "98": {
@@ -4847,9 +4869,9 @@
       "index": 0.0
      },
      "ДТ": {
-      "avail": 3,
-      "base": 8,
-      "index": 37.5
+      "avail": 2,
+      "base": 7,
+      "index": 28.6
      }
     }
    },
@@ -5519,7 +5541,7 @@
     },
     "conf": {
      "cb": 0.35,
-     "n": 1,
+     "n": 0,
      "u": "2026-12-13T18:28:46Z"
     }
    },
@@ -5827,7 +5849,7 @@
     },
     "conf": {
      "cb": 0.35,
-     "n": 1,
+     "n": 0,
      "u": "2026-12-13T17:59:00Z"
     }
    },
@@ -6445,11 +6467,8 @@
      55.50224,
      65.39098
     ],
-    "status": "yes",
-    "fuels": [
-     "92",
-     "ДТ"
-    ],
+    "status": "",
+    "fuels": [],
     "catalog": [
      "92",
      "95",
