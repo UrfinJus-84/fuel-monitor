@@ -7041,26 +7041,48 @@
  },
  {
   "ts": "2026-12-17T00:35:56+05:00",
-  "total_stations": 14,
-  "marked": 7,
-  "marks24": 478,
-  "last_any": "2026-12-16 19:18:59",
-  "status_counts": {
-   "yes": 6,
-   "no": 1,
-   "queue": 0,
-   "low": 0,
-   "limit": 0
-  },
   "station_index": 85.7,
   "composite_fuel_index": 52.6,
   "fuels": {
    "92": {
+    "index": 57.1
+   },
+   "95": {
+    "index": 40.0
+   },
+   "98": {
+    "index": null
+   },
+   "100": {
+    "index": 0.0
+   },
+   "ДТ": {
+    "index": 66.7
+   }
+  }
+ },
+ {
+  "ts": "2026-12-17T01:06:56+05:00",
+  "total_stations": 14,
+  "marked": 7,
+  "marks24": 463,
+  "last_any": "2026-12-16 19:58:29",
+  "status_counts": {
+   "yes": 7,
+   "no": 0,
+   "queue": 0,
+   "low": 0,
+   "limit": 0
+  },
+  "station_index": 100.0,
+  "composite_fuel_index": 57.9,
+  "fuels": {
+   "92": {
     "base": 7,
-    "avail": 4,
+    "avail": 5,
     "queue": 0,
-    "empty": 3,
-    "index": 57.1,
+    "empty": 2,
+    "index": 71.4,
     "city_total": 8
    },
    "95": {
@@ -7123,13 +7145,13 @@
    "Лукойл": {
     "total": 2,
     "marked": 2,
-    "avail": 1,
-    "index": 14.3,
+    "avail": 2,
+    "index": 28.6,
     "fuels": {
      "92": {
-      "avail": 0,
+      "avail": 1,
       "base": 2,
-      "index": 0.0
+      "index": 50.0
      },
      "95": {
       "avail": 0,
@@ -7197,11 +7219,11 @@
   }
  },
  {
-  "ts": "2026-12-17T01:06:56+05:00",
+  "ts": "2026-12-17T01:35:33+05:00",
   "total_stations": 14,
   "marked": 7,
-  "marks24": 463,
-  "last_any": "2026-12-16 19:58:29",
+  "marks24": 448,
+  "last_any": "2026-12-16 20:16:29",
   "status_counts": {
    "yes": 7,
    "no": 0,
@@ -7374,8 +7396,10 @@
      56.94412,
      60.6082
     ],
-    "status": "no",
-    "fuels": [],
+    "status": "yes",
+    "fuels": [
+     "92"
+    ],
     "catalog": [
      "92",
      "95",
@@ -7400,9 +7424,10 @@
       "2026-12-16"
      ]
     },
-    "conflict": true,
-    "fconf": {
-     "s": "no"
+    "conf": {
+     "cb": 0.35,
+     "n": 1,
+     "u": "2026-12-16T17:53:26Z"
     }
    },
    {
@@ -7527,7 +7552,7 @@
     "conf": {
      "cb": 0.7989,
      "n": 3,
-     "u": "2026-12-16T19:04:53Z",
+     "u": "2026-12-16T19:55:43Z",
      "s": "2026-12-16T16:09:55Z"
     }
    },
@@ -7770,7 +7795,7 @@
     "prices": {},
     "conf": {
      "cb": 0.35,
-     "n": 1,
+     "n": 0,
      "u": "2026-12-16T12:09:06Z"
     }
    }
