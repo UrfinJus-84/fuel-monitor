@@ -7173,10 +7173,32 @@
  },
  {
   "ts": "2026-12-21T15:03:44+07:00",
+  "station_index": 96.2,
+  "composite_fuel_index": 64.6,
+  "fuels": {
+   "92": {
+    "index": 88.5
+   },
+   "95": {
+    "index": 41.7
+   },
+   "98": {
+    "index": 0.0
+   },
+   "100": {
+    "index": 50.0
+   },
+   "ДТ": {
+    "index": 68.8
+   }
+  }
+ },
+ {
+  "ts": "2026-12-21T15:35:45+07:00",
   "total_stations": 49,
   "marked": 13,
   "marks24": 19,
-  "last_any": "2026-12-21 07:39:24",
+  "last_any": "2026-12-21 07:56:07",
   "status_counts": {
    "yes": 12,
    "no": 0,
@@ -7377,35 +7399,35 @@
   }
  },
  {
-  "ts": "2026-12-21T15:35:45+07:00",
+  "ts": "2026-12-21T16:04:55+07:00",
   "total_stations": 49,
   "marked": 13,
   "marks24": 19,
-  "last_any": "2026-12-21 07:56:07",
+  "last_any": "2026-12-21 08:43:39",
   "status_counts": {
-   "yes": 12,
+   "yes": 13,
    "no": 0,
-   "queue": 1,
+   "queue": 0,
    "low": 0,
    "limit": 0
   },
-  "station_index": 96.2,
-  "composite_fuel_index": 64.6,
+  "station_index": 100.0,
+  "composite_fuel_index": 72.4,
   "fuels": {
    "92": {
     "base": 13,
-    "avail": 11,
-    "queue": 1,
+    "avail": 12,
+    "queue": 0,
     "empty": 1,
-    "index": 88.5,
+    "index": 92.3,
     "city_total": 18
    },
    "95": {
     "base": 6,
-    "avail": 2,
-    "queue": 1,
-    "empty": 3,
-    "index": 41.7,
+    "avail": 4,
+    "queue": 0,
+    "empty": 2,
+    "index": 66.7,
     "city_total": 13
    },
    "98": {
@@ -7419,18 +7441,18 @@
    "100": {
     "base": 1,
     "avail": 0,
-    "queue": 1,
-    "empty": 0,
-    "index": 50.0,
+    "queue": 0,
+    "empty": 1,
+    "index": 0.0,
     "city_total": 2
    },
    "ДТ": {
-    "base": 8,
+    "base": 6,
     "avail": 5,
-    "queue": 1,
-    "empty": 2,
-    "index": 68.8,
-    "city_total": 17
+    "queue": 0,
+    "empty": 1,
+    "index": 83.3,
+    "city_total": 15
    }
   },
   "networks": {
@@ -7461,7 +7483,7 @@
     "total": 7,
     "marked": 5,
     "avail": 5,
-    "index": 53.3,
+    "index": 64.3,
     "fuels": {
      "92": {
       "avail": 5,
@@ -7469,9 +7491,9 @@
       "index": 100.0
      },
      "95": {
-      "avail": 1,
+      "avail": 2,
       "base": 3,
-      "index": 33.3
+      "index": 66.7
      },
      "98": {
       "avail": 0,
@@ -7480,26 +7502,26 @@
      },
      "ДТ": {
       "avail": 2,
-      "base": 4,
-      "index": 50.0
+      "base": 3,
+      "index": 66.7
      }
     }
    },
    "Роснефть": {
     "total": 2,
     "marked": 1,
-    "avail": 0,
-    "index": 0.0,
+    "avail": 1,
+    "index": 75.0,
     "fuels": {
      "92": {
-      "avail": 0,
+      "avail": 1,
       "base": 1,
-      "index": 0.0
+      "index": 100.0
      },
      "95": {
-      "avail": 0,
+      "avail": 1,
       "base": 1,
-      "index": 0.0
+      "index": 100.0
      },
      "100": {
       "avail": 0,
@@ -7507,9 +7529,9 @@
       "index": 0.0
      },
      "ДТ": {
-      "avail": 0,
+      "avail": 1,
       "base": 1,
-      "index": 0.0
+      "index": 100.0
      }
     }
    },
@@ -7547,11 +7569,6 @@
      "92": {
       "avail": 2,
       "base": 2,
-      "index": 100.0
-     },
-     "ДТ": {
-      "avail": 1,
-      "base": 1,
       "index": 100.0
      }
     }
@@ -8053,8 +8070,7 @@
     ],
     "status": "yes",
     "fuels": [
-     "92",
-     "ДТ"
+     "92"
     ],
     "catalog": [],
     "prices": {
@@ -8125,6 +8141,10 @@
       "t": "21.12 07:00"
      }
     ],
+    "conflict": true,
+    "fconf": {
+     "s": "queue"
+    },
     "conf": {
      "cb": 0.869,
      "n": 6,
@@ -8877,8 +8897,7 @@
     ],
     "status": "yes",
     "fuels": [
-     "92",
-     "ДТ"
+     "92"
     ],
     "catalog": [],
     "prices": {
@@ -8906,7 +8925,9 @@
     ],
     "status": "yes",
     "fuels": [
-     "92"
+     "92",
+     "95",
+     "ДТ"
     ],
     "catalog": [
      "92",
