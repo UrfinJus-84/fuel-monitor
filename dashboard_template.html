@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{var t=localStorage.getItem('fm-theme')||'brand';if(t==='light')t='brand';document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','brand')}</script>
+<script>try{var t=localStorage.getItem('fm-theme')||'brand';if(t==='light'||t==='milk')t='brand';document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','brand')}</script>
 <title>Где бенз ДБ · __CITY__</title>
 <style>
 /* Manrope — локальные WOFF2 (fontsource), кириллица + латиница */
@@ -46,19 +46,6 @@
   --mono:var(--sans);
   --tipbg:#FFFFFF;
   --inset:#F3EFEC;
-}
-/* ── молочная тема: тёплый вариант той же системы ── */
-:root[data-theme="milk"]{
-  --bg:#F4EDE6;
-  --surface:#FDFAF6;
-  --surface-alt:#F0E8DE;
-  --panel:#FDFAF6;
-  --panel2:#F0E8DE;
-  --border:#E2D8CB;
-  --selected:#FBEFE2;
-  --selveil:rgba(255,111,28,.18);
-  --inset:#F0E8DE;
-  --tipbg:#FDFAF6;
 }
 /* ── тёмная тема ── */
 :root[data-theme="dark"]{
@@ -107,6 +94,10 @@ header{
 .brand h1{font-size:17px;font-weight:800;letter-spacing:.06em}
 .brand h1 .brk{color:var(--accent)}
 .brand .sub{font-size:10px;font-weight:600;letter-spacing:.14em;color:var(--text2);text-transform:uppercase;margin-top:2px}
+/* источник данных в шапке — вторичная строка */
+.brand .src{font-size:10px;color:var(--text2);margin-top:3px}
+.brand .src a{color:var(--text2);text-decoration:underline;text-underline-offset:2px}
+.brand .src a:hover{color:var(--accent)}
 .cities{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .citybtn{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--text2);background:transparent;-webkit-appearance:none;appearance:none;border:1px solid var(--border);padding:5px 12px;transition:.15s;min-height:32px}
 .citybtn:hover{color:var(--accent);border-color:var(--accent)}
@@ -133,14 +124,9 @@ header{
 .chart-win{width:min(1000px,100%)}
 /* кнопка обновления, если данные старше часа */
 #reloadbtn.stale{color:var(--crit);border-color:var(--crit);font-weight:700}
-.live{
-  display:flex;align-items:center;gap:8px;padding:5px 12px;border:1px solid var(--border);
-  font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text2);
-  margin-left:auto /* правый якорь — ширина блока бренда (длина чипа геолокации) не сдвигает плашку */
-}
-.dot{width:8px;height:8px;background:var(--okf)}
-/* переключатель темы */
-.theme-sw{display:inline-flex;gap:2px;border:1px solid var(--border);padding:2px;background:var(--surface)}
+/* переключатель темы (margin-left:auto — правый якорь: ширина блока бренда
+   и длина чипа геолокации не сдвигают плашку) */
+.theme-sw{display:inline-flex;gap:2px;border:1px solid var(--border);padding:2px;background:var(--surface);margin-left:auto}
 .tbtn{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);background:transparent;border:1px solid transparent;padding:5px 10px;cursor:pointer;min-height:30px;transition:all .15s ease}
 .tbtn:hover{color:var(--text);border-color:var(--border)}
 .tbtn.on{color:var(--accent);border-color:var(--accent);background:var(--selected)}
@@ -172,7 +158,7 @@ section{border:1px solid var(--border);background:var(--surface)}
 /* подсказка «?» */
 .hint{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1px solid var(--text2);color:var(--text2);font-size:10px;font-weight:700;cursor:help;margin-left:6px;vertical-align:1px;user-select:none;-webkit-tap-highlight-color:transparent}
 .hint:hover,.hint:focus-visible,.hint:focus{border-color:var(--accent);color:var(--accent);outline:none}
-.hint-b{display:none;position:absolute;z-index:40;top:calc(100% + 8px);left:0;width:min(300px,72vw);background:var(--tipbg);color:var(--text);border:1px solid var(--border);padding:10px 12px;font-size:11.5px;font-weight:400;line-height:1.55;text-transform:none;letter-spacing:0}
+.hint-b{display:none;position:absolute;z-index:40;top:calc(100% + 8px);left:0;width:min(300px,72vw);background:var(--tipbg);color:var(--text);border:1px solid var(--border);padding:10px 12px;font-size:11.5px;font-weight:400;line-height:1.55;text-transform:none;letter-spacing:0;overflow-wrap:break-word}
 .hint:hover .hint-b,.hint:focus .hint-b,.hint:focus-within .hint-b,.hint.on .hint-b{display:block}
 /* .off — пользователь закрыл подсказку повторным тапом: гасим даже sticky :hover
    (на тач-устройствах hover «залипает» после тапа), снимается по pointerleave */
@@ -202,9 +188,14 @@ section{border:1px solid var(--border);background:var(--surface)}
 .fcard .name{font-size:14px;font-weight:800;letter-spacing:.08em}
 .fcard .idx{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.02em}
 .fcard .spark{width:100%;height:38px;display:block}
-/* временная шкала под мини-графиком: края — дата/время, полночь — засечка */
-.spark-x{position:relative;display:flex;justify-content:space-between;font-size:9px;font-weight:600;color:var(--text2);white-space:nowrap;letter-spacing:.02em;margin-top:-2px}
-.spark-x .sx-mid{position:absolute;transform:translateX(-50%)}
+/* временная шкала под мини-графиком: края диапазона и полночь — две строки
+   (дата сверху, время снизу), выравнивание по центру засечки */
+.spark-x{position:relative;height:26px;font-size:9px;font-weight:600;color:var(--text2);white-space:nowrap;letter-spacing:.02em;margin-top:2px}
+.spark-x .sx{position:absolute;top:0;display:inline-flex;flex-direction:column;align-items:center;line-height:1.35;text-align:center}
+.spark-x .sx i{font-style:normal;font-weight:400}
+.spark-x .sx-l{left:0;align-items:flex-start;text-align:left}
+.spark-x .sx-r{right:0;align-items:flex-end;text-align:right}
+.spark-x .sx-mid{transform:translateX(-50%)}
 .fcard .counts{font-size:12px;color:var(--text2);display:flex;gap:10px;flex-wrap:wrap}
 .fcard .counts b{font-weight:700}
 .fcard .meta{font-size:10px;font-weight:600;color:var(--text2);letter-spacing:.06em;border-top:1px solid var(--border);padding-top:10px;text-transform:uppercase}
@@ -318,7 +309,12 @@ body[data-selfuel="92"] .fh-92,body[data-selfuel="95"] .fh-95,body[data-selfuel=
 .geo-ov{position:fixed;inset:0;z-index:70;background:rgba(28,20,16,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px 12px;overflow-y:auto}
 .geo-ov[hidden]{display:none}
 .geo-win{background:var(--surface);border:1px solid var(--border);width:min(780px,100%);display:flex;flex-direction:column;max-height:86vh}
-.geo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.geo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 60px 14px 16px;border-bottom:1px solid var(--border);position:relative}
+/* кнопка закрытия модалок — единая: правый верхний угол, заметная,
+   удобная тач-цель; не перекрывает заголовок (padding-right у .geo-head) */
+.gclose{position:absolute;top:10px;right:12px;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--text);background:var(--surface-alt);border:1px solid var(--border);cursor:pointer;transition:all .15s ease}
+.gclose:hover{color:var(--crit);border-color:var(--crit);background:var(--critsurf)}
+.gclose:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .geo-title{font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .geo-sub{font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--text2);text-transform:uppercase;margin-top:4px}
 .geo-side{display:flex;gap:6px;align-items:center;flex:none;flex-wrap:wrap;justify-content:flex-end}
@@ -422,7 +418,6 @@ footer p+p{margin-top:6px}
   .fcard{padding:14px;gap:8px}
   .fcard .idx{font-size:34px}
   .fcard .spark{height:26px}
-  .spark-x .sx-mid{display:none}
   .fcard .meta{font-size:9px}
   /* тач-цели 44px */
   .chip{min-height:44px;font-size:11px}
@@ -460,13 +455,12 @@ footer p+p{margin-top:6px}
     <div>
       <h1>ГДЕ БЕНЗ <span class="brk">[</span>ДБ<span class="brk">]</span></h1>
       <div class="sub">__CITY__ · доступность бензина</div>
+      <div class="src">Источник данных: <a href="https://gdebenz.ru" target="_blank" rel="noopener">gdebenz.ru</a></div>
       <div class="cities">__CITY_SWITCHER__</div>
     </div>
   </div>
-  <div class="live"><span class="dot"></span>мониторинг активен</div>
   <div class="theme-sw" role="group" aria-label="Тема оформления">
     <button class="tbtn" data-t="dark" type="button">Тёмная</button>
-    <button class="tbtn" data-t="milk" type="button">Молочная</button>
     <button class="tbtn" data-t="brand" type="button">Светлая</button>
   </div>
   </div>
@@ -555,7 +549,7 @@ footer p+p{margin-top:6px}
       </div>
       <div class="geo-side">
         <button class="geostate off" id="georetry" type="button" title="нажмите, чтобы определить местоположение заново">геолокация ВЫКЛ</button>
-        <button class="citybtn" id="geox" type="button" style="cursor:pointer">закрыть ✕</button>
+        <button class="gclose" id="geox" type="button" aria-label="Закрыть" title="Закрыть">✕</button>
       </div>
     </div>
     <div class="geo-list" id="geolist"></div>
@@ -571,7 +565,7 @@ footer p+p{margin-top:6px}
         <div class="geo-sub" id="conf-sub"></div>
       </div>
       <div class="geo-side">
-        <button class="citybtn" id="confx" type="button" style="cursor:pointer">закрыть ✕</button>
+        <button class="gclose" id="confx" type="button" aria-label="Закрыть" title="Закрыть">✕</button>
       </div>
     </div>
     <div class="conf-body" id="confbody"></div>
@@ -587,7 +581,7 @@ footer p+p{margin-top:6px}
         <div class="geo-sub">клик по легенде скрывает линию · наведение на график — значения · пунктир — начало суток</div>
       </div>
       <div class="geo-side">
-        <button class="citybtn" id="chartx" type="button" style="cursor:pointer">закрыть ✕</button>
+        <button class="gclose" id="chartx" type="button" aria-label="Закрыть" title="Закрыть">✕</button>
       </div>
     </div>
     <div class="sec-head">
@@ -612,26 +606,70 @@ const DATA = __DATA_JSON__;
 const CITY_LIST = __CITIES_JSON__;
 const CITY_KEY = '__CITY_KEY__';
 
-/* Автоопределение города при входе: если геолокация уже разрешена — точные
-   координаты без запроса; иначе грубо по IP (ipwho.is). Найден свой город —
-   переходим на его страницу (ручной выбор города это отменяет); до ближайшего
-   города > 60 км — плашка «Ваш город не добавлен на сервис» у селектора. */
+/* Единое состояние геолокации для всей страницы: чип в шапке (#citygeo),
+   чип в окне «Заправиться» (#georetry) и автоопределение города читают его
+   через Geo.subscribe() — расхождение «в шапке ВЫКЛ, в окне ВКЛ» исключено.
+   Автозапрос при открытии сайта: разрешение уже выдано — координаты без
+   действий пользователя; первый визит — стандартный системный запрос; после
+   отказа повторно не запрашиваем сами. Источник координат (GPS/Wi-Fi/сотовая
+   сеть) выбирает браузер и ОС — просим высокую точность (enableHighAccuracy).
+   «ВКЛ» показываем только после успешного получения координат. */
+const Geo = (() => {
+  const subs = [], OPTS = {enableHighAccuracy: true, timeout: 10000, maximumAge: 60000};
+  let state = 'idle', pos = null, busy = false, forceF = false;
+  const emit = () => subs.forEach(fn => fn(state, pos));
+  const subscribe = fn => { subs.push(fn); fn(state, pos); };
+  const request = force => {
+    if (busy) return; // повторные нажатия во время запроса не плодят конкурирующие обращения
+    forceF = forceF || !!force;
+    if (!('geolocation' in navigator)){ state = 'unsupported'; pos = null; emit(); return; }
+    busy = true; state = 'pending'; emit();
+    navigator.geolocation.getCurrentPosition(
+      r => { busy = false; pos = {lat: r.coords.latitude, lon: r.coords.longitude}; state = 'ok'; emit(); },
+      e => { busy = false; pos = null; state = (e && e.code === 1) ? 'denied' : 'error'; emit(); },
+      OPTS);
+  };
+  const auto = () => {
+    if (!('geolocation' in navigator)){ state = 'unsupported'; emit(); return; }
+    if (navigator.permissions && navigator.permissions.query){
+      navigator.permissions.query({name: 'geolocation'}).then(p => {
+        if (p.state === 'denied'){ state = 'denied'; emit(); }
+        else request(false); // granted — тихо; prompt — системный запрос разрешения
+        p.onchange = () => {
+          if (p.state === 'granted') request(false);
+          else if (p.state === 'denied'){ busy = false; pos = null; state = 'denied'; emit(); }
+        };
+      }).catch(() => request(false));
+    } else request(false);
+  };
+  return { subscribe, request, auto,
+    consumeForce: () => { const f = forceF; forceF = false; return f; },
+    get pos(){ return pos; }, get state(){ return state; } };
+})();
+/* общий рендер чипа состояния геолокации (шапка и окно «Заправиться») */
+function geoChipRender(el){
+  Geo.subscribe(st => {
+    if (!el) return;
+    el.classList.toggle('on', st === 'ok');
+    el.classList.toggle('off', st !== 'ok');
+    if (st === 'pending'){ el.textContent = 'определяем…'; el.title = 'идёт определение местоположения'; }
+    else if (st === 'ok'){ el.textContent = 'геолокация ВКЛ'; el.title = 'местоположение определено — нажмите, чтобы обновить'; }
+    else if (st === 'denied'){ el.textContent = 'геолокация ВЫКЛ'; el.title = 'доступ к геопозиции запрещён — разрешите в настройках браузера и нажмите сюда'; }
+    else if (st === 'unsupported'){ el.textContent = 'геолокация ВЫКЛ'; el.title = 'геолокация не поддерживается этим браузером'; }
+    else { el.textContent = 'геолокация ВЫКЛ'; el.title = 'нажмите, чтобы определить местоположение'; }
+  });
+}
+/* Автоопределение города при входе: Geo.auto() сам запрашивает геолокацию.
+   Ближайший город ≤ 60 км — переход на его страницу (ручной выбор города
+   отменяет автоподбор на сутки, тап по чипу — force — важнее); дальше 60 км —
+   плашка «Ваш город не добавлен на сервис» у селектора. */
 (function detectCity(){
   const havKm = (la, lo, c) => {
     const R = 6371, dLa = (c.lat - la) * Math.PI/180, dLo = (c.lon - lo) * Math.PI/180;
     const a = Math.sin(dLa/2)**2 + Math.cos(la*Math.PI/180) * Math.cos(c.lat*Math.PI/180) * Math.sin(dLo/2)**2;
     return 2 * R * Math.asin(Math.sqrt(a));
   };
-  const btn = document.getElementById('citygeo');
-  /* чип состояния геолокации в шапке — тот же паттерн, что в окне «Заправиться» */
-  const setGeo = on => {
-    if (!btn) return;
-    btn.classList.toggle('on', on);
-    btn.classList.toggle('off', !on);
-    btn.textContent = on ? 'геолокация ВКЛ' : 'геолокация ВЫКЛ';
-  };
-  const apply = (la, lo, opts) => {
-    opts = opts || {};
+  const apply = (la, lo, force) => {
     let best = null;
     for (const c of CITY_LIST){
       const d = havKm(la, lo, c);
@@ -648,45 +686,22 @@ const CITY_KEY = '__CITY_KEY__';
           const m = localStorage.getItem('fm-city-manual');
           if (m && Date.now() - +m < 86400000) manual = m;
         } catch(e) {}
-        if (!manual || opts.force) location.replace(best.out);
+        if (!manual || force) location.replace(best.out);
       } else {
-        // IP ошибся, а точная геолокация подтвердила город — прячем плашку
         if (note) note.hidden = true;
       }
     } else {
       if (note){
-        note.textContent = opts.city
-          ? `Ваш город (${opts.city}) не добавлен на сервис`
-          : 'Ваш город не добавлен на сервис';
+        note.textContent = 'Ваш город не добавлен на сервис';
         note.hidden = false;
       }
     }
   };
-  if (btn) btn.addEventListener('click', () => {
-    if (!navigator.geolocation) return;
-    btn.textContent = 'определяем…';
-    navigator.geolocation.getCurrentPosition(
-      r => { setGeo(true); apply(r.coords.latitude, r.coords.longitude, {force: true}); },
-      () => { setGeo(false); btn.textContent = 'геолокация недоступна';
-              btn.title = 'Геолокация недоступна — откройте сайт в Safari/Chrome и разрешите доступ к геопозиции'; },
-      {timeout: 8000});
-  });
-  const ipFallback = () => {
-    fetch('https://ipwho.is/', {signal: AbortSignal.timeout(4000)})
-      .then(r => r.json())
-      .then(d => { if (d && d.success !== false && d.latitude != null) apply(+d.latitude, +d.longitude, {city: d.city}); })
-      .catch(() => {});
-  };
-  if (navigator.permissions && navigator.geolocation){
-    navigator.permissions.query({name: 'geolocation'}).then(p => {
-      setGeo(p.state === 'granted');
-      p.onchange = () => setGeo(p.state === 'granted');
-      if (p.state === 'granted'){
-        navigator.geolocation.getCurrentPosition(
-          r => apply(r.coords.latitude, r.coords.longitude), ipFallback, {timeout: 5000});
-      } else ipFallback();
-    }).catch(ipFallback);
-  } else ipFallback();
+  geoChipRender(document.getElementById('citygeo'));
+  Geo.subscribe((st, p) => { if (st === 'ok' && p) apply(p.lat, p.lon, Geo.consumeForce()); });
+  const btn = document.getElementById('citygeo');
+  if (btn) btn.addEventListener('click', () => Geo.request(true));
+  Geo.auto();
 })();
 
 /* блокировка прокрутки под модалками без сдвига контента: компенсируем ширину
@@ -719,7 +734,7 @@ const SCOL_LIGHT = {
 const THRESH_DARK = ['rgba(63,184,156,.4)', 'rgba(255,106,69,.4)'];
 const THRESH_LIGHT = ['rgba(40,148,125,.5)', 'rgba(249,59,12,.5)'];
 let THEME = document.documentElement.getAttribute('data-theme') || 'brand';
-if (THEME === 'light') THEME = 'brand'; // старый ключ темы из localStorage
+if (THEME === 'light' || THEME === 'milk') THEME = 'brand'; // старые ключи тем из localStorage
 let SCOL = THEME === 'dark' ? SCOL_DARK : SCOL_LIGHT;
 let THRESH = THEME === 'dark' ? THRESH_DARK : THRESH_LIGHT;
 const SNAME = Object.assign({composite:'Сводный'}, FN);
@@ -731,7 +746,7 @@ const seriesOf = (key, arr) => (arr||H).map(s => key==='composite' ? s.composite
 
 /* переключатель темы — мгновенно, без перезагрузки */
 function setTheme(t, persist){
-  if (t === 'light') t = 'brand';
+  if (t === 'light' || t === 'milk') t = 'brand';
   THEME = t;
   document.documentElement.setAttribute('data-theme', t);
   SCOL = t === 'dark' ? SCOL_DARK : SCOL_LIGHT;
@@ -835,20 +850,24 @@ const spark = (key) => {
     ${midLine}
     ${vals.length>1?`<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6"/>`:''}${dots}</svg>`;
 };
-/* подписи временной шкалы под мини-графиком: края диапазона + дата полуночи */
+/* подписи временной шкалы под мини-графиком: края диапазона и полночь —
+   две строки (дата сверху, время снизу), по реальным меткам снимков.
+   Полночь показываем и на мобильной: позицию подписи мягко зажимаем от краёв
+   (точную позицию показывает пунктир в самом графике) */
 const sparkX = () => {
   if (SPARK_HD.length < 2) return '';
-  const fDT = ts => ts.slice(8,10)+'.'+ts.slice(5,7)+' '+ts.slice(11,16);
-  const sameDay = SPARK_HD[0].ts.slice(0,10) === SPARK_HD[SPARK_HD.length-1].ts.slice(0,10);
+  const p2 = n => String(n).padStart(2,'0');
+  const lbl = ts => {
+    const d = parseTs(ts);
+    return `<b>${p2(d.getDate())}.${p2(d.getMonth()+1)}</b><i>${ts.slice(11,16)}</i>`;
+  };
   let mid = '';
   if (SPARK_MID){
     const pct = (SPARK_MID-SPARK_T0)/SPARK_SPAN*100;
-    if (pct > 14 && pct < 86){
-      const md = new Date(SPARK_MID);
-      mid = `<span class="sx-mid" style="left:${pct.toFixed(1)}%">${String(md.getDate()).padStart(2,'0')}.${String(md.getMonth()+1).padStart(2,'0')}</span>`;
-    }
+    const md = new Date(SPARK_MID);
+    mid = `<span class="sx sx-mid" style="left:${pct.toFixed(1)}%"><b>${p2(md.getDate())}.${p2(md.getMonth()+1)}</b><i>00:00</i></span>`;
   }
-  return `<div class="spark-x" aria-hidden="true"><span>${fDT(SPARK_HD[0].ts)}</span>${mid}<span>${sameDay ? fDT(SPARK_HD[SPARK_HD.length-1].ts) : SPARK_HD[SPARK_HD.length-1].ts.slice(11,16)}</span></div>`;
+  return `<div class="spark-x" aria-hidden="true"><span class="sx sx-l">${lbl(SPARK_HD[0].ts)}</span>${mid}<span class="sx sx-r">${lbl(SPARK_HD[SPARK_HD.length-1].ts)}</span></div>`;
 };
 function renderFuels(){
   const el = document.getElementById('fuels');
@@ -865,6 +884,19 @@ function renderFuels(){
       <div class="meta">В городе: ${d.city_total} АЗС${price?` · мед. цена ${price.toFixed(2)} ₽`:''}</div>
     </div>`;
   }).join('');
+  /* полночная засечка не должна налезать на крайние подписи: зажимаем её
+     между ними по фактическим ширинам (точную позицию показывает пунктир
+     в самом графике, подпись лишь даёт дату новых суток) */
+  el.querySelectorAll('.spark-x').forEach(sx => {
+    const m = sx.querySelector('.sx-mid');
+    if (!m) return;
+    const W = sx.clientWidth, mw = m.offsetWidth;
+    const lo = sx.querySelector('.sx-l').offsetWidth + mw/2 + 4;
+    const hi = W - sx.querySelector('.sx-r').offsetWidth - mw/2 - 4;
+    let px = parseFloat(m.style.left)/100 * W;
+    if (lo <= hi) px = Math.min(hi, Math.max(lo, px));
+    m.style.left = (px/W*100).toFixed(1) + '%';
+  });
 }
 renderFuels();
 /* выбор марки: клик/Enter по карточке подсвечивает её колонку в таблицах
@@ -1287,32 +1319,30 @@ document.addEventListener('click', e=>{
       listEl.innerHTML = arr.map(s => rowHTML(s, null)).join('') || '<div class="dist-empty">Сейчас нет АЗС со статусом «есть топливо» или «очередь»</div>';
     }
   };
-  const geoSt = document.getElementById('georetry');
-  const setGeo = on => {
-    geoSt.classList.toggle('on', on);
-    geoSt.classList.toggle('off', !on);
-    geoSt.textContent = on ? 'геолокация ВКЛ' : 'геолокация ВЫКЛ';
+  /* состояние геолокации — единый модуль Geo (тот же, что у чипа в шапке) */
+  geoChipRender(document.getElementById('georetry'));
+  let renderedGeo = false; // список уже построен по реальным координатам
+  let waiting = false;     // окно открыто и ждёт результата Geo
+  Geo.subscribe((st, p) => {
+    if (st === 'ok' && p){ renderedGeo = true; waiting = false; render(p.lat, p.lon); }
+    else if (st === 'pending' && !renderedGeo && !ov.hidden){
+      waiting = true; sub.textContent = 'определяем ваше местоположение…';
+    }
+    else if ((st === 'denied' || st === 'error' || st === 'unsupported') && !renderedGeo && !ov.hidden){
+      waiting = false; render(null, null);
+    }
+  });
+  const open = () => {
+    ov.hidden = false; scrollLock(true);
+    if (renderedGeo || waiting) return;
+    if (Geo.state === 'ok' && Geo.pos){ renderedGeo = true; render(Geo.pos.lat, Geo.pos.lon); }
+    else if (Geo.state === 'pending'){ waiting = true; sub.textContent = 'определяем ваше местоположение…'; }
+    else { waiting = true; sub.textContent = 'определяем ваше местоположение…'; Geo.request(false); }
   };
-  /* стартовое состояние индикатора — по разрешению браузера, если Permissions API доступен */
-  if (navigator.permissions && navigator.permissions.query){
-    navigator.permissions.query({name:'geolocation'})
-      .then(r => { setGeo(r.state === 'granted'); r.onchange = () => setGeo(r.state === 'granted'); })
-      .catch(() => {});
-  }
-  const ask = () => {
-    sub.textContent = 'определяем ваше местоположение…';
-    if (!navigator.geolocation){ setGeo(false); render(null, null); return; }
-    navigator.geolocation.getCurrentPosition(
-      p => { setGeo(true); render(p.coords.latitude, p.coords.longitude); },
-      () => { setGeo(false); render(null, null); },
-      {enableHighAccuracy: false, timeout: 10000, maximumAge: 120000}
-    );
-  };
-  const open = () => { ov.hidden = false; scrollLock(true); if (!listEl.dataset.done){ listEl.dataset.done = '1'; ask(); } };
   const close = () => { ov.hidden = true; scrollLock(false); };
   btn.addEventListener('click', open);
   document.getElementById('geox').addEventListener('click', close);
-  document.getElementById('georetry').addEventListener('click', ask);
+  document.getElementById('georetry').addEventListener('click', () => Geo.request(false));
   ov.addEventListener('click', e => { if (e.target === ov) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) close(); });
 })();
@@ -1360,6 +1390,18 @@ document.addEventListener('click', e=>{
    от фокуса на тач-устройствах), тап вне хинта закрывает; тап по тексту
    подсказки не закрывает. При закрытии снимаем фокус и ставим .off — иначе
    CSS :focus / «залипший» на таче :hover продолжит показывать подсказку */
+/* fitHint: подсказка целиком остаётся внутри viewport — двигаем её left'ом
+   относительно «?» (transform не подходит: он не уменьшает scroll overflow,
+   и страница начинала бы горизонтально скроллиться) */
+function fitHint(h){
+  const b = h.querySelector('.hint-b');
+  if (!b) return;
+  b.style.right = 'auto';
+  const hr = h.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth, w = b.offsetWidth;
+  const x = Math.min(Math.max(8, hr.left), Math.max(8, vw - 8 - w));
+  b.style.left = (x - hr.left) + 'px';
+}
 document.addEventListener('click', e => {
   const h = e.target.closest('.hint');
   document.querySelectorAll('.hint.on').forEach(x => { if (x !== h) x.classList.remove('on'); });
@@ -1369,11 +1411,20 @@ document.addEventListener('click', e => {
       h.classList.remove('on'); h.classList.add('off'); h.blur();
     } else {
       h.classList.add('on'); h.classList.remove('off');
+      fitHint(h);
     }
   } else {
     const f = document.querySelector('.hint:focus');
     if (f) f.blur();
   }
+});
+document.addEventListener('pointerover', e => {
+  const h = e.target.closest && e.target.closest('.hint');
+  if (h) fitHint(h);
+});
+document.addEventListener('focusin', e => {
+  const h = e.target.closest && e.target.closest('.hint');
+  if (h) fitHint(h);
 });
 document.addEventListener('pointerout', e => {
   const h = e.target.closest && e.target.closest('.hint');
