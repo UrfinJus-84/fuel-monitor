@@ -1404,13 +1404,19 @@ document.addEventListener('click', e=>{
    CSS :focus / «залипший» на таче :hover продолжит показывать подсказку */
 /* fitHint: подсказка целиком остаётся внутри viewport — двигаем её left'ом
    относительно «?» (transform не подходит: он не уменьшает scroll overflow,
-   и страница начинала бы горизонтально скроллиться) */
+   и страница начинала бы горизонтально скроллиться). На таче ширину измеряем
+   во fixed: WebKit иначе сохраняет scroll overflow исходной позиции */
 function fitHint(h){
   const b = h.querySelector('.hint-b');
   if (!b) return;
   b.style.right = 'auto';
   const hr = h.getBoundingClientRect();
-  const vw = document.documentElement.clientWidth, w = b.offsetWidth;
+  const vw = document.documentElement.clientWidth;
+  const touch = matchMedia('(hover: none), (pointer: coarse)').matches;
+  const position = b.style.position;
+  if (touch) b.style.position = 'fixed';
+  const w = b.offsetWidth;
+  if (touch) b.style.position = position;
   const x = Math.min(Math.max(8, hr.left), Math.max(8, vw - 8 - w));
   b.style.left = (x - hr.left) + 'px';
 }
