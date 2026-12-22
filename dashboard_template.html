@@ -164,6 +164,18 @@ section{border:1px solid var(--border);background:var(--surface)}
    (на тач-устройствах hover «залипает» после тапа), снимается по pointerleave */
 .hint.off .hint-b,.hint.off:hover .hint-b,.hint.off:focus .hint-b,.hint.off.on .hint-b{display:none}
 .hint.hr .hint-b{left:auto;right:0}
+@media (hover: none), (pointer: coarse) {
+  .hint:hover .hint-b,
+  .hint:focus .hint-b,
+  .hint:focus-within .hint-b {
+    display: none;
+  }
+
+  .hint.on .hint-b,
+  .hint:focus-visible .hint-b {
+    display: block;
+  }
+}
 .gauge-num{font-size:100px;font-weight:800;line-height:1;letter-spacing:-.03em}
 .gauge-num small{font-size:28px;font-weight:700;color:var(--text2)}
 .gauge-bars{display:flex;gap:2px;margin:18px 0 12px}
