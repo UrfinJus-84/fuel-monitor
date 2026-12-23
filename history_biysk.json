@@ -1,27 +1,5 @@
 [
  {
-  "ts": "2026-12-17T01:06:53+07:00",
-  "station_index": 96.7,
-  "composite_fuel_index": 59.4,
-  "fuels": {
-   "92": {
-    "index": 88.5
-   },
-   "95": {
-    "index": 41.7
-   },
-   "98": {
-    "index": 0.0
-   },
-   "100": {
-    "index": 50.0
-   },
-   "ДТ": {
-    "index": 56.2
-   }
-  }
- },
- {
   "ts": "2026-12-17T01:35:39+07:00",
   "station_index": 96.7,
   "composite_fuel_index": 50.0,
@@ -7327,18 +7305,40 @@
  },
  {
   "ts": "2026-12-24T00:34:54+07:00",
+  "station_index": 87.5,
+  "composite_fuel_index": 57.1,
+  "fuels": {
+   "92": {
+    "index": 93.3
+   },
+   "95": {
+    "index": 28.6
+   },
+   "98": {
+    "index": 25.0
+   },
+   "100": {
+    "index": 0.0
+   },
+   "ДТ": {
+    "index": 37.5
+   }
+  }
+ },
+ {
+  "ts": "2026-12-24T01:04:51+07:00",
   "total_stations": 49,
-  "marked": 16,
-  "marks24": 28,
-  "last_any": "2026-12-23 17:13:08",
+  "marked": 15,
+  "marks24": 27,
+  "last_any": "2026-12-23 17:41:28",
   "status_counts": {
    "yes": 14,
-   "no": 2,
+   "no": 1,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
-  "station_index": 87.5,
+  "station_index": 93.3,
   "composite_fuel_index": 57.1,
   "fuels": {
    "92": {
@@ -7408,7 +7408,7 @@
    },
    "Лукойл": {
     "total": 7,
-    "marked": 6,
+    "marked": 5,
     "avail": 5,
     "index": 40.0,
     "fuels": {
@@ -7541,36 +7541,36 @@
   }
  },
  {
-  "ts": "2026-12-24T01:04:51+07:00",
+  "ts": "2026-12-24T01:34:37+07:00",
   "total_stations": 49,
-  "marked": 15,
-  "marks24": 27,
-  "last_any": "2026-12-23 17:41:28",
+  "marked": 16,
+  "marks24": 28,
+  "last_any": "2026-12-23 18:07:17",
   "status_counts": {
-   "yes": 14,
+   "yes": 15,
    "no": 1,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
-  "station_index": 93.3,
-  "composite_fuel_index": 57.1,
+  "station_index": 93.8,
+  "composite_fuel_index": 60.5,
   "fuels": {
    "92": {
-    "base": 15,
-    "avail": 14,
+    "base": 16,
+    "avail": 15,
     "queue": 0,
     "empty": 1,
-    "index": 93.3,
-    "city_total": 20
+    "index": 93.8,
+    "city_total": 21
    },
    "95": {
-    "base": 7,
-    "avail": 2,
+    "base": 8,
+    "avail": 3,
     "queue": 0,
     "empty": 5,
-    "index": 28.6,
-    "city_total": 14
+    "index": 37.5,
+    "city_total": 15
    },
    "98": {
     "base": 4,
@@ -7589,35 +7589,35 @@
     "city_total": 2
    },
    "ДТ": {
-    "base": 8,
-    "avail": 3,
+    "base": 9,
+    "avail": 4,
     "queue": 0,
     "empty": 5,
-    "index": 37.5,
-    "city_total": 17
+    "index": 44.4,
+    "city_total": 18
    }
   },
   "networks": {
    "Газпромнефть": {
     "total": 5,
-    "marked": 2,
-    "avail": 2,
-    "index": 60.0,
+    "marked": 3,
+    "avail": 3,
+    "index": 75.0,
     "fuels": {
      "92": {
-      "avail": 2,
-      "base": 2,
+      "avail": 3,
+      "base": 3,
       "index": 100.0
      },
      "95": {
-      "avail": 0,
-      "base": 1,
-      "index": 0.0
-     },
-     "ДТ": {
       "avail": 1,
       "base": 2,
       "index": 50.0
+     },
+     "ДТ": {
+      "avail": 2,
+      "base": 3,
+      "index": 66.7
      }
     }
    },
@@ -8019,7 +8019,7 @@
     "conflict": true,
     "fconf": {
      "s": "no",
-     "m": 327
+     "m": 354
     },
     "conf": {
      "cb": 0.35,
@@ -8295,7 +8295,7 @@
     "conf": {
      "cb": 0.35,
      "n": 0,
-     "u": "2026-12-23T17:39:14Z"
+     "u": "2026-12-23T18:03:55Z"
     }
    },
    {
@@ -8437,13 +8437,17 @@
      52.53,
      85.16953
     ],
-    "status": "",
-    "fuels": [],
+    "status": "yes",
+    "fuels": [
+     "92",
+     "95",
+     "ДТ"
+    ],
     "catalog": [],
     "prices": {
      "92": [
-      82.35,
-      "2026-12-15"
+      82.4,
+      "2026-12-23"
      ],
      "95": [
       90.85,
@@ -8453,6 +8457,12 @@
       91.85,
       "2026-11-21"
      ]
+    },
+    "conf": {
+     "cb": 0.35,
+     "n": 1,
+     "u": "2026-12-23T18:07:17Z",
+     "s": "2026-12-23T18:07:17Z"
     }
    },
    {
@@ -8693,11 +8703,6 @@
       89.9,
       "2026-11-27"
      ]
-    },
-    "conf": {
-     "cb": 0.35,
-     "n": 1,
-     "u": "2026-12-23T10:13:07Z"
     }
    },
    {
