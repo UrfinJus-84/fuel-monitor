@@ -7327,9 +7327,31 @@
  },
  {
   "ts": "2026-12-25T05:07:07+05:00",
+  "station_index": 100.0,
+  "composite_fuel_index": 33.3,
+  "fuels": {
+   "92": {
+    "index": 80.0
+   },
+   "95": {
+    "index": 0.0
+   },
+   "98": {
+    "index": null
+   },
+   "100": {
+    "index": null
+   },
+   "ДТ": {
+    "index": 20.0
+   }
+  }
+ },
+ {
+  "ts": "2026-12-25T05:35:50+05:00",
   "total_stations": 8,
   "marked": 5,
-  "marks24": 7,
+  "marks24": 6,
   "last_any": "2026-12-24 19:01:04",
   "status_counts": {
    "yes": 5,
@@ -7458,13 +7480,13 @@
   }
  },
  {
-  "ts": "2026-12-25T05:35:50+05:00",
+  "ts": "2026-12-25T06:04:33+05:00",
   "total_stations": 8,
-  "marked": 5,
-  "marks24": 6,
+  "marked": 4,
+  "marks24": 5,
   "last_any": "2026-12-24 19:01:04",
   "status_counts": {
-   "yes": 5,
+   "yes": 4,
    "no": 0,
    "queue": 0,
    "low": 0,
@@ -7474,18 +7496,18 @@
   "composite_fuel_index": 33.3,
   "fuels": {
    "92": {
-    "base": 5,
+    "base": 4,
     "avail": 4,
     "queue": 0,
-    "empty": 1,
-    "index": 80.0,
+    "empty": 0,
+    "index": 100.0,
     "city_total": 5
    },
    "95": {
-    "base": 5,
+    "base": 4,
     "avail": 0,
     "queue": 0,
-    "empty": 5,
+    "empty": 4,
     "index": 0.0,
     "city_total": 5
    },
@@ -7506,11 +7528,11 @@
     "city_total": 0
    },
    "ДТ": {
-    "base": 5,
-    "avail": 1,
+    "base": 4,
+    "avail": 0,
     "queue": 0,
     "empty": 4,
-    "index": 20.0,
+    "index": 0.0,
     "city_total": 5
    }
   },
@@ -7540,26 +7562,10 @@
    },
    "Лукойл": {
     "total": 1,
-    "marked": 1,
-    "avail": 1,
-    "index": 33.3,
-    "fuels": {
-     "92": {
-      "avail": 0,
-      "base": 1,
-      "index": 0.0
-     },
-     "95": {
-      "avail": 0,
-      "base": 1,
-      "index": 0.0
-     },
-     "ДТ": {
-      "avail": 1,
-      "base": 1,
-      "index": 100.0
-     }
-    }
+    "marked": 0,
+    "avail": 0,
+    "index": null,
+    "fuels": {}
    },
    "Прочие": {
     "total": 3,
@@ -7725,10 +7731,8 @@
      56.63585,
      57.76331
     ],
-    "status": "yes",
-    "fuels": [
-     "ДТ"
-    ],
+    "status": "",
+    "fuels": [],
     "catalog": [
      "92",
      "95",
