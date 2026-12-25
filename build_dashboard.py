@@ -33,13 +33,6 @@ FUEL_NAMES = {"92": "АИ-92", "95": "АИ-95", "98": "АИ-98", "100": "АИ-10
 FUEL_ORDER = ["92", "95", "98", "100", "ДТ"]
 
 
-def level(idx):
-    if idx is None: return ("нет данных", "none")
-    if idx >= 70:   return ("стабильно", "ok")
-    if idx >= 40:   return ("напряжённо", "warn")
-    return ("критично", "crit")
-
-
 def city_switcher(active_key):
     """Выпадающий список городов в шапке (по алфавиту); переход — по onchange.
     Ручной выбор запоминается: автоподбор города по гео/IP его не перебивает."""
@@ -106,9 +99,6 @@ def build(cfg, tpl):
     alerts.append(f"Под наблюдением {last['total_stations']} АЗС · отметок за сутки: {last.get('marks24') or '—'}")
     ticker = " ✦ ".join(alerts)
 
-    comp, comp_cls = level(last["composite_fuel_index"])
-    st_idx, st_cls = level(last["station_index"])
-
     html = (tpl
             .replace("__DATA_JSON__", data_js)
             .replace("__TICKER__", ticker)
@@ -122,12 +112,6 @@ def build(cfg, tpl):
             .replace("__PAUSE_E__", str(cfg["pause"][1]))
             .replace("__PAUSE_TXT__", cfg["pause_txt"])
             .replace("__ACTIONS_BTN__", "")
-            .replace("__COMP__", str(last["composite_fuel_index"]))
-            .replace("__COMP_LEVEL__", comp)
-            .replace("__COMP_CLS__", comp_cls)
-            .replace("__STIDX__", str(last["station_index"]))
-            .replace("__STIDX_LEVEL__", st_idx)
-            .replace("__STIDX_CLS__", st_cls)
             .replace("__SNAP_TS__", fmt_ts(last["ts"], cfg["tz_lbl"]))
             .replace("__SNAP_COUNT__", str(len(hist)))
             .replace("__MARKED__", str(last["marked"]))

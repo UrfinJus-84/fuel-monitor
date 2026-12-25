@@ -147,14 +147,19 @@ section{border:1px solid var(--border);background:var(--surface)}
 .sec-sub{font-size:13px;color:var(--text2);margin-top:6px;max-width:680px}
 
 /* ── сводка (mission) ── */
-.mission{display:grid;grid-template-columns:minmax(300px,1.3fr) repeat(2,minmax(200px,1fr));gap:16px;padding:16px}
+.mission{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr);gap:16px;padding:16px}
 .mcell{background:var(--surface);border:1px solid var(--border);padding:20px;min-width:0}
-.mcell-main{grid-row:span 2}
-.mcell-status{grid-column:span 2}
-/* светофор-заливка ячейки по уровню */
+.mcell-main{grid-row:span 2;display:flex;flex-direction:column;align-items:flex-start}
 .mcell.lvl-ok{background:var(--oksurf)}
 .mcell.lvl-warn{background:var(--warnsurf)}
 .mcell.lvl-crit{background:var(--critsurf)}
+.situation-status{font-size:38px;font-weight:800;line-height:1.15;letter-spacing:-.02em;margin-top:22px;overflow-wrap:anywhere}
+.situation-index{font-size:62px;font-weight:800;line-height:1;letter-spacing:-.03em;margin-top:18px}
+.situation-index small{font-size:22px;font-weight:600;color:var(--text2);margin-left:5px}
+.situation-delta{font-size:14px;font-weight:700;margin-top:12px}
+.situation-trend{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border:1px solid currentColor;padding:5px 9px;margin-top:12px}
+.situation-expl{font-size:16px;font-weight:600;line-height:1.5;margin-top:20px;max-width:720px;overflow-wrap:anywhere}
+.situation-method{font-size:11px;line-height:1.55;color:var(--text2);margin-top:auto;padding-top:20px;overflow-wrap:anywhere}
 /* подсказка «?» */
 .hint{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1px solid var(--text2);color:var(--text2);font-size:10px;font-weight:700;cursor:help;margin-left:6px;vertical-align:1px;user-select:none;-webkit-tap-highlight-color:transparent}
 .hint:hover,.hint:focus-visible,.hint:focus{border-color:var(--accent);color:var(--accent);outline:none}
@@ -176,10 +181,6 @@ section{border:1px solid var(--border);background:var(--surface)}
     display: block;
   }
 }
-.gauge-num{font-size:100px;font-weight:800;line-height:1;letter-spacing:-.03em}
-.gauge-num small{font-size:28px;font-weight:700;color:var(--text2)}
-.gauge-bars{display:flex;gap:2px;margin:18px 0 12px}
-.gauge-bars i{flex:1;height:10px;background:var(--surface-alt);border:1px solid var(--border)}
 .pill{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border:1px solid currentColor}
 .pill::before{content:"";width:7px;height:7px;background:currentColor}
 .ok{color:var(--ok)} .warn{color:var(--warn)} .crit{color:var(--crit)} .none{color:var(--text2)}
@@ -199,10 +200,18 @@ section{border:1px solid var(--border);background:var(--surface)}
 .fcard .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .fcard .name{font-size:14px;font-weight:800;letter-spacing:.08em}
 .fcard .idx{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.02em}
-.fcard .spark{width:100%;height:38px;display:block}
+.fuel-advice{font-size:13px;font-weight:800;line-height:1.4;padding:8px 10px;border:1px solid currentColor;overflow-wrap:anywhere}
+.fuel-advice.ok{background:var(--oksurf)}
+.fuel-advice.warn{background:var(--warnsurf)}
+.fuel-advice.crit{background:var(--critsurf)}
+.fuel-advice.none{background:var(--surface-alt)}
+.fuel-note{font-size:11.5px;line-height:1.45;color:var(--text2);min-height:34px;overflow-wrap:anywhere}
+.spark-wrap{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;align-items:stretch;margin-top:2px}
+.spark-y{height:72px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;font-size:9px;font-weight:600;line-height:1;color:var(--text2);font-variant-numeric:tabular-nums}
+.fcard .spark{width:100%;height:72px;display:block;overflow:visible}
 /* временная шкала под мини-графиком: края диапазона и полночь — две строки
    (дата сверху, время снизу), выравнивание по центру засечки */
-.spark-x{position:relative;height:26px;font-size:9px;font-weight:600;color:var(--text2);white-space:nowrap;letter-spacing:.02em;margin-top:2px}
+.spark-x{position:relative;height:26px;font-size:9px;font-weight:600;color:var(--text2);white-space:nowrap;letter-spacing:.02em;margin-top:2px;margin-left:26px}
 .spark-x .sx{position:absolute;top:0;display:inline-flex;flex-direction:column;align-items:center;line-height:1.35;text-align:center}
 .spark-x .sx i{font-style:normal;font-weight:400}
 .spark-x .sx-l{left:0;align-items:flex-start;text-align:left}
@@ -399,8 +408,8 @@ footer .label{margin-bottom:8px;display:block}
 footer p+p{margin-top:6px}
 
 @media (max-width:1100px){
-  .mission{grid-template-columns:1fr 1fr}
-  .mcell-status{grid-column:span 2}
+  .mission{grid-template-columns:minmax(0,1.4fr) minmax(220px,1fr)}
+  .situation-status{font-size:32px}
   .fuels{grid-template-columns:repeat(3,1fr)}
   .sec-title{font-size:30px}
 }
@@ -420,8 +429,9 @@ footer p+p{margin-top:6px}
   .mission{grid-template-columns:1fr;gap:12px;padding:12px}
   .mcell{padding:16px}
   .mcell-main{grid-row:auto}
-  .mcell-status{grid-column:auto}
-  .gauge-num{font-size:72px}
+  .situation-status{font-size:30px;margin-top:16px}
+  .situation-index{font-size:52px}
+  .situation-expl{font-size:14px;margin-top:16px}
   .stat-v{font-size:40px}
   .stat-sub{font-size:10px}
   .sec-title{font-size:28px}
@@ -429,7 +439,10 @@ footer p+p{margin-top:6px}
   .fuels{grid-template-columns:1fr 1fr;gap:12px;padding:12px}
   .fcard{padding:14px;gap:8px}
   .fcard .idx{font-size:34px}
-  .fcard .spark{height:26px}
+  .fcard .spark{height:64px}
+  .spark-y{height:64px}
+  .fuel-advice{font-size:12px;padding:7px 8px}
+  .fuel-note{font-size:11px;min-height:0}
   .fcard .meta{font-size:9px}
   /* тач-цели 44px */
   .chip{min-height:44px;font-size:11px}
@@ -491,24 +504,20 @@ footer p+p{margin-top:6px}
 </header>
 
 <main>
-  <section aria-label="Сводные индексы">
-    <div class="sec-head"><div><div class="sec-title">Сводные индексы</div><div class="sec-sub">Общая картина доступности топлива в городе по свежим отметкам водителей</div></div><span class="label" id="mc-date"></span></div>
+  <section aria-label="Ситуация с топливом">
+    <div class="sec-head"><div><div class="sec-title">Ситуация с топливом</div><div class="sec-sub">Что происходит сейчас и стоит ли ехать на заправку</div></div><span class="label" id="mc-date"></span></div>
     <div class="mission">
-      <div class="mcell mcell-main lvl-__COMP_CLS__" id="compcard">
-        <div class="label">Сводный индекс по маркам<span class="hint" tabindex="0" aria-label="Как считается">?<span class="hint-b">Средний индекс доступности пяти марок (АИ-92, 95, 98, 100, ДТ) по отмеченным АЗС, марки взвешены по числу заправок, где они представлены. Уровни: 70+ стабильно · 40–70 напряжённо · ниже 40 критично.</span></span></div>
-        <div class="gauge-num __COMP_CLS__" id="compnum">__COMP__<small>/100</small></div>
-        <div class="gauge-bars" id="gbars"></div>
-        <span class="pill __COMP_CLS__">__COMP_LEVEL__</span>
-        <span class="delta flat" id="comp-delta"></span>
-      </div>
-      <div class="mcell lvl-__STIDX_CLS__">
-        <div class="label">Индекс по станциям<span class="hint" tabindex="0" aria-label="Как считается">?<span class="hint-b">Взвешенная доля статусов по отмеченным АЗС: «есть» = 1,0 · «очередь» = 0,5 · «лимит» = 0,4 · «мало» = 0,25 · «нет» = 0. Сумма весов делится на число отмеченных АЗС и умножается на 100. Уровни: 70+ стабильно · 40–70 напряжённо · ниже 40 критично.</span></span></div>
-        <div class="stat-v __STIDX_CLS__">__STIDX__</div>
-        <span class="pill __STIDX_CLS__" style="margin-top:8px">__STIDX_LEVEL__</span>
-        <div class="delta flat" id="st-delta" style="margin-top:6px"></div>
+      <div class="mcell mcell-main lvl-none" id="compcard">
+        <div class="label">Сводный индекс по маркам<span class="hint" tabindex="0" aria-label="Как считается">?<span class="hint-b">Простое среднее индексов марок со свежими отметками. Марки без данных не участвуют. Динамика — изменение в процентных пунктах к ближайшему снимку три часа назад (допуск 45 минут). Уровни: 70+ управляемо · 40–69,9 напряжённо · ниже 40 критично.</span></span></div>
+        <div class="situation-status none" id="situation-status">Данных пока мало</div>
+        <div class="situation-index none" id="compnum">—<small>/100</small></div>
+        <div class="situation-delta delta flat" id="comp-delta">Нет данных для сравнения</div>
+        <div id="situation-trend"></div>
+        <div class="situation-expl" id="situation-expl">По маркам пока нет свежих отметок</div>
+        <div class="situation-method" id="situation-method"></div>
       </div>
       <div class="mcell">
-        <div class="label">Обновление данных<span class="hint hr" tabindex="0" aria-label="Как считается">?<span class="hint-b">Первая цифра — АЗС, по которым есть свежие отметки водителей; вторая — все АЗС в зоне мониторинга (__CITY__ с округой) по данным gdebenz.ru. В индексы входят только станции с отметками. Снимок обновляется автоматически каждый час.</span></span></div>
+        <div class="label">Обновление данных<span class="hint hr" tabindex="0" aria-label="Как считается">?<span class="hint-b">Первая цифра — АЗС, по которым есть свежие отметки водителей; вторая — все АЗС в зоне мониторинга (__CITY__ с округой) по данным gdebenz.ru. В индексы входят только станции с отметками. Снимок обновляется автоматически каждые 30 минут.</span></span></div>
         <div class="stat-v" id="cover">__MARKED__<small style="font-size:20px;color:var(--text2)">/__TOTAL__</small></div>
         <div class="stat-sub" style="font-size:12px;margin-top:10px">АЗС со свежими отметками</div>
       </div>
@@ -520,8 +529,8 @@ footer p+p{margin-top:6px}
     </div>
   </section>
 
-  <section aria-label="Индексы по маркам топлива">
-    <div class="sec-head"><div><div class="sec-title">Марки топлива</div><div class="sec-sub">Индекс доступности по маркам за 24 часа · клик по карточке подсвечивает колонку марки в таблице ниже</div></div></div>
+  <section aria-label="Что делать по вашей марке">
+    <div class="sec-head"><div><div class="sec-title">Что делать по вашей марке</div><div class="sec-sub">Доступность за 24 часа · шкала каждого графика от 0 до 100</div></div></div>
     <div class="fuels" id="fuels"></div>
   </section>
 
@@ -545,7 +554,7 @@ footer p+p{margin-top:6px}
 
   <footer>
     <span class="label">Методика</span>
-    <p>Индекс доступности (0–100) — взвешенная доля АЗС по статусам отметок водителей: «есть» = 1,0 · «очередь» = 0,5 · «лимит» = 0,4 · «мало» = 0,25 · «нет» = 0. Уровни: 70+ стабильно, 40–70 напряжённо, ниже 40 критично. Марочный индекс считается по заправкам, где марка есть в карточке или отмечалась водителями.</p>
+    <p>Индекс доступности марки (0–100) — взвешенная доля АЗС по статусам отметок водителей: «есть» = 1,0 · «очередь» = 0,5 · «лимит» = 0,4 · «мало» = 0,25 · «нет» = 0. Марочный индекс считается по заправкам, где марка есть в карточке или отмечалась водителями. Сводный индекс — простое среднее марок со свежими отметками; марки без данных исключаются. Изменения за 3 часа показаны в процентных пунктах. Уровни: 70+ управляемо, 40–69,9 напряжённо, ниже 40 критично.</p>
     <p>Чип с процентом у адреса АЗС — уверенность gdebenz в актуальности текущего статуса: учитывает и свежесть, и согласованность отметок водителей; со временем без новых отметок уверенность затухает. Зелёный — высокая (≥70%), жёлтый — средняя (≥50%), красный — низкая (≥35%), серый — очень низкая. Важно: процент относится к показанному статусу, каким бы он ни был — высокая уверенность у статуса «нет топлива» значит, что топлива там, скорее всего, действительно нет.</p>
     <p>Источник — народный агрегатор ГдеБЕНЗ (gdebenz.ru): статусы ставят сами водители, сервис их не проверяет. Данные — оперативный ориентир, а не официальная сводка сетей; наличие топлива уточняйте на месте. Страница обновляется автоматически каждые 30 минут, история хранится за последние 7 суток.</p>
     <p class="mono" style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-top:10px">Сформировано: __GEN_AT__ · всего снимков: __SNAP_COUNT__ · v__VERSION__</p>
@@ -752,9 +761,40 @@ let THRESH = THEME === 'dark' ? THRESH_DARK : THRESH_LIGHT;
 const SNAME = Object.assign({composite:'Сводный'}, FN);
 
 const clsOf = i => i==null?'none':i>=70?'ok':i>=40?'warn':'crit';
-const fmtT = ts => ts.slice(8,10)+'.'+ts.slice(5,7)+' '+ts.slice(11,16); // время уже екатеринбургское
+const fmtT = ts => ts.slice(8,10)+'.'+ts.slice(5,7)+' '+ts.slice(11,16); // время уже в поясе города
 const parseTs = ts => new Date(+ts.slice(0,4), +ts.slice(5,7)-1, +ts.slice(8,10), +ts.slice(11,13), +ts.slice(14,16));
-const seriesOf = (key, arr) => (arr||H).map(s => key==='composite' ? s.composite_fuel_index : (s.fuels[key]||{}).index);
+const compositeOf = s => {
+  const vals = FO.map(f=>(s.fuels[f]||{}).index).filter(v=>v!=null && Number.isFinite(v));
+  return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
+};
+const seriesOf = (key, arr) => (arr||H).map(s => key==='composite' ? compositeOf(s) : (s.fuels[key]||{}).index);
+const fmtNum = v => {
+  const n = Math.abs(v)<0.05 ? 0 : Math.round(v*10)/10;
+  return n.toFixed(1).replace('.0','');
+};
+const fmtIndex = v => (Math.round(v*10)/10).toFixed(1);
+const comparisonSnapshot = current => {
+  const target = Date.parse(current.ts) - 3*36e5;
+  let best = null, distance = Infinity;
+  H.forEach(s=>{
+    if (s === current) return;
+    const d = Math.abs(Date.parse(s.ts)-target);
+    if (d<distance){ best=s; distance=d; }
+  });
+  return distance<=45*60e3 ? best : null;
+};
+const valueAt = (s,key) => !s ? null : key==='composite' ? compositeOf(s) : (s.fuels[key]||{}).index;
+const delta3h = key => {
+  const old = valueAt(comparisonSnapshot(last),key), cur = valueAt(last,key);
+  return old==null || cur==null ? null : cur-old;
+};
+const delta3hHTML = d => {
+  if (d==null) return '<span class="delta flat">Нет данных для сравнения</span>';
+  if (Math.abs(d)<0.05) return '<span class="delta flat">Δ 0 за 3 часа</span>';
+  return d>0
+    ? `<span class="delta up">▲ ${fmtNum(d)} за 3 часа</span>`
+    : `<span class="delta down">▼ ${fmtNum(Math.abs(d))} за 3 часа</span>`;
+};
 
 /* переключатель темы — мгновенно, без перезагрузки */
 function setTheme(t, persist){
@@ -789,17 +829,63 @@ function deltaHTML(cur, prv){
   addEventListener('load', set);
 })();
 
-/* gauge */
+/* общая ситуация: простое среднее марок и реальная динамика за три часа */
+const joinRu = items => items.length<2 ? (items[0]||'') : items.slice(0,-1).join(', ')+' и '+items[items.length-1];
+const situationExplanation = () => {
+  const available=[], weak=[], critical=[];
+  FO.forEach(f=>{
+    const v=(last.fuels[f]||{}).index;
+    if (v==null) return;
+    if (v<40) critical.push(FN[f]);
+    else if (v<70) weak.push(FN[f]);
+    else available.push(FN[f]);
+  });
+  const parts=[];
+  if (available.length) parts.push(joinRu(available)+(available.length===1?' доступен':' доступны'));
+  if (weak.length) parts.push('Слабые места — '+joinRu(weak));
+  if (critical.length) parts.push('Критично — '+joinRu(critical));
+  return parts.length ? parts.join('. ') : 'По маркам пока нет свежих отметок';
+};
+const fuelAdvice = (d,delta) => {
+  const v=d.index;
+  if (v==null) return {text:'Недостаточно данных',cls:'none',note:'Свежих отметок по этой марке нет'};
+  let text, note;
+  if (v>=70) text=delta!=null&&delta < -5 ? 'Лучше заправиться' : 'Можно не торопиться';
+  else if (v>=60) text='Лучше заправиться';
+  else if (v>=40) text='Заправиться сегодня';
+  else text='Заправиться при первой возможности';
+  if (delta!=null && delta < -5) note=`За 3 часа индекс снизился на ${fmtNum(Math.abs(delta))} п.п.`;
+  else if (delta!=null && delta > 5) note=`За 3 часа индекс вырос на ${fmtNum(delta)} п.п.`;
+  else if (d.base>0 && d.avail===d.base && !d.queue) note='Топливо доступно на всех отмеченных АЗС';
+  else if (d.base>0 && d.base<=2 && d.avail<d.base) note='Отметок мало, топливо есть не везде';
+  else if (v<60) note='Топливо есть не на всех отмеченных АЗС';
+  else note='Не самая устойчивая доступность';
+  return {text,cls:delta!=null&&delta < -5&&v>=60?'warn':clsOf(v),note};
+};
 (() => {
-  const v = last.composite_fuel_index, c = clsOf(v), n = Math.round((v||0)/5);
-  document.getElementById('gbars').innerHTML = Array.from({length:20},(_,i)=>
-    `<i style="${i<n?`background:var(--${c}f);border-color:var(--${c}f)`:''}"></i>`).join('');
-  document.getElementById('comp-delta').outerHTML = deltaHTML(v, prev&&prev.composite_fuel_index).replace('class="delta','id="comp-delta" style="margin-left:8px" class="delta');
-  document.getElementById('st-delta').innerHTML = deltaHTML(last.station_index, prev&&prev.station_index);
-  const sc = last.status_counts;
+  const v=compositeOf(last), marked=last.marked||0, total=last.total_stations||0;
+  const hasData=v!=null && marked>0, c=hasData?clsOf(v):'none', delta=delta3h('composite');
+  const card=document.getElementById('compcard');
+  card.className=`mcell mcell-main${hasData?' lvl-'+c:''}`;
+  const status=document.getElementById('situation-status');
+  status.className='situation-status '+c;
+  status.textContent=!hasData?'Данных пока мало':v>=70?'В целом управляемо':v>=40?'Ситуация напряжённая':'Ситуация критичная';
+  const num=document.getElementById('compnum');
+  num.className='situation-index '+c;
+  num.innerHTML=(hasData?fmtIndex(v):'—')+'<small>/100</small>';
+  document.getElementById('comp-delta').innerHTML=delta3hHTML(delta);
+  const trend=document.getElementById('situation-trend');
+  trend.innerHTML=delta!=null&&delta < -5
+    ? '<span class="situation-trend warn">Доступность снижается</span>'
+    : delta!=null&&delta > 5 ? '<span class="situation-trend ok">Доступность восстанавливается</span>' : '';
+  document.getElementById('situation-expl').textContent=situationExplanation();
+  const n=FO.filter(f=>(last.fuels[f]||{}).index!=null).length;
+  const coverage=total&&marked/total<0.5?'мало отметок, оценка ориентировочная':'оценка ориентировочная';
+  document.getElementById('situation-method').textContent=`Среднее по ${n} ${n===1?'марке':'маркам'} с отметками · ${coverage}: ${marked} из ${total||'—'} АЗС`;
+  const sc=last.status_counts||{};
   document.getElementById('statusline').innerHTML =
-    `<span class="ok">■&nbsp;есть&nbsp;${sc.yes}</span><br><span class="crit">■&nbsp;нет&nbsp;${sc.no}</span><br><span class="warn">■&nbsp;очередь&nbsp;${sc.queue}&nbsp;·&nbsp;мало&nbsp;${sc.low||0}&nbsp;·&nbsp;лимит&nbsp;${sc.limit||0}</span>`;
-  document.getElementById('mc-date').textContent = 'снимок ' + fmtT(last.ts) + ' __TZ_LBL__';
+    `<span class="ok">■&nbsp;есть&nbsp;${sc.yes||0}</span><br><span class="crit">■&nbsp;нет&nbsp;${sc.no||0}</span><br><span class="warn">■&nbsp;очередь&nbsp;${sc.queue||0}&nbsp;·&nbsp;мало&nbsp;${sc.low||0}&nbsp;·&nbsp;лимит&nbsp;${sc.limit||0}</span>`;
+  document.getElementById('mc-date').textContent='__CITY__ · снимок '+fmtT(last.ts)+' __TZ_LBL__';
 })();
 
 /* следующее плановое обновление: каждые 30 минут */
@@ -843,24 +929,21 @@ const SPARK_MID = (() => {
   const m = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate()+1, 0, 0, 0).getTime();
   return (m > SPARK_T0 && m < SPARK_T1) ? m : null;
 })();
-const spark = (key) => {
-  const col = SCOL[key];
-  const vals = seriesOf(key, SPARK_HD)
-    .map((v,i)=> v==null ? null : [parseTs(SPARK_HD[i].ts).getTime(), v])
+const spark = key => {
+  const col=SCOL[key], vals=seriesOf(key,SPARK_HD)
+    .map((v,i)=>v==null?null:[parseTs(SPARK_HD[i].ts).getTime(),v,SPARK_HD[i].ts])
     .filter(Boolean);
-  if (!vals.length) return '';
-  const w=100,h=38,px=3;
-  /* x — по реальным меткам времени, как на основном графике */
-  const X = t => vals.length===1 ? w/2 : px + ((t-SPARK_T0)/SPARK_SPAN)*(w-2*px);
-  const pts = vals.map(([t,v])=>[X(t), h-4-(v/100)*(h-10)]);
-  const d = pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
-  const dots = pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2" fill="${col}"/>`).join('');
-  const midLine = SPARK_MID ? `<line x1="${X(SPARK_MID).toFixed(1)}" y1="2" x2="${X(SPARK_MID).toFixed(1)}" y2="${h-3}" stroke="var(--border)" stroke-width=".8" stroke-dasharray="2 2"/>` : '';
-  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-    <line x1="0" y1="${h-4-0.7*(h-10)}" x2="${w}" y2="${h-4-0.7*(h-10)}" stroke="${THRESH[0]}" stroke-width=".6" stroke-dasharray="2 3"/>
-    <line x1="0" y1="${h-4-0.4*(h-10)}" x2="${w}" y2="${h-4-0.4*(h-10)}" stroke="${THRESH[1]}" stroke-width=".6" stroke-dasharray="2 3"/>
-    ${midLine}
-    ${vals.length>1?`<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6"/>`:''}${dots}</svg>`;
+  const w=100,h=72,px=3,py=4;
+  const X=t=>SPARK_HD.length===1?w/2:px+((t-SPARK_T0)/SPARK_SPAN)*(w-2*px);
+  const Y=v=>py+(100-v)/100*(h-2*py);
+  const pts=vals.map(([t,v,ts])=>[X(t),Y(v),v,ts]);
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const dots=pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2" fill="${col}"><title>${FN[key]}: ${fmtNum(p[2])} · ${fmtT(p[3])} __TZ_LBL__</title></circle>`).join('');
+  const midLine=SPARK_MID?`<line x1="${X(SPARK_MID).toFixed(1)}" y1="${py}" x2="${X(SPARK_MID).toFixed(1)}" y2="${h-py}" stroke="var(--border)" stroke-width=".8" stroke-dasharray="2 2"/>`:'';
+  const guides=[100,50,0].map(g=>`<line x1="0" y1="${Y(g)}" x2="${w}" y2="${Y(g)}" stroke="var(--border)" stroke-width=".7"${g===50?' stroke-dasharray="2 3"':''}/>`).join('');
+  return `<div class="spark-wrap"><div class="spark-y" aria-hidden="true"><span>100</span><span>50</span><span>0</span></div><svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${FN[key]}, динамика индекса за 24 часа от 0 до 100">
+    ${guides}${midLine}
+    ${pts.length>1?`<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`:''}${dots}</svg></div>`;
 };
 /* подписи временной шкалы под мини-графиком: края диапазона и полночь —
    две строки (дата сверху, время снизу), по реальным меткам снимков.
@@ -885,15 +968,17 @@ function renderFuels(){
   const el = document.getElementById('fuels');
   const self = document.body.dataset.selfuel;
   el.innerHTML = FO.map(f => {
-    const d = last.fuels[f]||{}, pd = prev && prev.fuels[f];
-    const c = clsOf(d.index), price = (last.prices_med[f]||{}).med;
-    return `<div class="fcard${self===f?' sel':''}" data-f="${f}" role="button" tabindex="0" aria-pressed="${self===f}" aria-label="Марка ${FN[f]} — подсветить колонку в таблице">
+    const d=last.fuels[f]||{}, delta=delta3h(f), advice=fuelAdvice(d,delta);
+    const c=clsOf(d.index), price=(last.prices_med[f]||{}).med;
+    return `<div class="fcard${self===f?' sel':''}" data-f="${f}" role="button" tabindex="0" aria-pressed="${self===f}" aria-label="Марка ${FN[f]} — ${advice.text}. Подсветить колонку в таблице">
       <div class="top"><span class="name">${FN[f]}</span></div>
-      <div class="idx ${c}">${d.index==null?'—':d.index}</div>
-      <div>${deltaHTML(d.index, pd&&pd.index)}</div>
+      <div class="idx ${c}">${d.index==null?'—':fmtNum(d.index)}</div>
+      <div>${delta3hHTML(delta)}</div>
+      <div class="fuel-advice ${advice.cls}">${advice.text}</div>
+      <div class="fuel-note">${advice.note}</div>
       ${spark(f)}${sparkX()}
-      <div class="counts"><span>есть <b class="ok">${d.avail}</b></span><span>нет <b class="crit">${d.empty}</b></span><span>очер. <b class="warn">${d.queue}</b></span><span>из <b>${d.base}</b></span></div>
-      <div class="meta">В городе: ${d.city_total} АЗС${price?` · мед. цена ${price.toFixed(2)} ₽`:''}</div>
+      <div class="counts"><span>есть <b class="ok">${d.avail??0}</b></span><span>нет <b class="crit">${d.empty??0}</b></span><span>очер. <b class="warn">${d.queue??0}</b></span><span>из <b>${d.base??0}</b></span></div>
+      <div class="meta">В городе: ${d.city_total??0} АЗС${price?` · мед. цена ${price.toFixed(2)} ₽`:''}</div>
     </div>`;
   }).join('');
   /* полночная засечка не должна налезать на крайние подписи: зажимаем её
