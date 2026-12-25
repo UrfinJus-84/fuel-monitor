@@ -153,13 +153,24 @@ section{border:1px solid var(--border);background:var(--surface)}
 .mcell.lvl-ok{background:var(--oksurf)}
 .mcell.lvl-warn{background:var(--warnsurf)}
 .mcell.lvl-crit{background:var(--critsurf)}
+.mcell.lvl-low{background:var(--surface-alt)}
 .situation-status{font-size:38px;font-weight:800;line-height:1.15;letter-spacing:-.02em;margin-top:22px;overflow-wrap:anywhere}
 .situation-index{font-size:62px;font-weight:800;line-height:1;letter-spacing:-.03em;margin-top:18px}
 .situation-index small{font-size:22px;font-weight:600;color:var(--text2);margin-left:5px}
+.situation-scope{font-size:12px;font-weight:600;line-height:1.5;color:var(--text2);margin-top:8px;max-width:620px;overflow-wrap:anywhere}
 .situation-delta{font-size:14px;font-weight:700;margin-top:12px}
 .situation-trend{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border:1px solid currentColor;padding:5px 9px;margin-top:12px}
 .situation-expl{font-size:16px;font-weight:600;line-height:1.5;margin-top:20px;max-width:720px;overflow-wrap:anywhere}
 .situation-method{font-size:11px;line-height:1.55;color:var(--text2);margin-top:auto;padding-top:20px;overflow-wrap:anywhere}
+.coverage-block{width:100%;margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+.coverage-top{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;font-size:11px;font-weight:700;line-height:1.4}
+.coverage-mode{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.coverage-mode.low,.coverage-mode.preliminary{color:var(--warn)}
+.coverage-mode.sufficient{color:var(--ok)}
+.coverage-track{display:grid;grid-template-columns:repeat(var(--segments),minmax(0,1fr));gap:3px;width:100%;margin-top:9px}
+.coverage-track i{display:block;min-width:0;height:12px;background:var(--border)}
+.coverage-track i.marked{background:var(--okf)}
+.coverage-counts{font-size:11px;line-height:1.45;color:var(--text2);margin-top:7px;overflow-wrap:anywhere}
 /* подсказка «?» */
 .hint{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1px solid var(--text2);color:var(--text2);font-size:10px;font-weight:700;cursor:help;margin-left:6px;vertical-align:1px;user-select:none;-webkit-tap-highlight-color:transparent}
 .hint:hover,.hint:focus-visible,.hint:focus{border-color:var(--accent);color:var(--accent);outline:none}
@@ -508,11 +519,17 @@ footer p+p{margin-top:6px}
     <div class="sec-head"><div><div class="sec-title">Ситуация с топливом</div><div class="sec-sub">Что происходит сейчас и стоит ли ехать на заправку</div></div><span class="label" id="mc-date"></span></div>
     <div class="mission">
       <div class="mcell mcell-main lvl-none" id="compcard">
-        <div class="label">Сводный индекс по маркам<span class="hint" tabindex="0" aria-label="Как считается">?<span class="hint-b">Простое среднее индексов марок со свежими отметками. Марки без данных не участвуют. Динамика — изменение в процентных пунктах к ближайшему снимку три часа назад (допуск 45 минут). Уровни: 70+ управляемо · 40–69,9 напряжённо · ниже 40 критично.</span></span></div>
+        <div class="label">Сводный индекс по маркам<span class="hint" tabindex="0" aria-label="Как считается">?<span class="hint-b">Простое среднее индексов марок со свежими отметками. Марки без данных не участвуют. Динамика — изменение в процентных пунктах к ближайшему снимку три часа назад (допуск 45 минут). Минимум отмеченных АЗС — min(5, всего АЗС). Мало данных: покрытие &lt;30% или отметок меньше минимума. Предварительная оценка: 30–49,9%. Достаточно данных: от 50% и выполнен минимум.</span></span></div>
         <div class="situation-status none" id="situation-status">Данных пока мало</div>
         <div class="situation-index none" id="compnum">—<small>/100</small></div>
+        <div class="situation-scope" id="situation-scope"></div>
         <div class="situation-delta delta flat" id="comp-delta">Нет данных для сравнения</div>
         <div id="situation-trend"></div>
+        <div class="coverage-block" id="coverage-block">
+          <div class="coverage-top"><span id="coverage-label">Свежие данные</span><span class="coverage-mode low" id="coverage-mode">Мало данных</span></div>
+          <div class="coverage-track" id="coverage-track" role="img" aria-label="Покрытие АЗС свежими отметками"></div>
+          <div class="coverage-counts" id="coverage-counts"></div>
+        </div>
         <div class="situation-expl" id="situation-expl">По маркам пока нет свежих отметок</div>
         <div class="situation-method" id="situation-method"></div>
       </div>
@@ -555,6 +572,7 @@ footer p+p{margin-top:6px}
   <footer>
     <span class="label">Методика</span>
     <p>Индекс доступности марки (0–100) — взвешенная доля АЗС по статусам отметок водителей: «есть» = 1,0 · «очередь» = 0,5 · «лимит» = 0,4 · «мало» = 0,25 · «нет» = 0. Марочный индекс считается по заправкам, где марка есть в карточке или отмечалась водителями. Сводный индекс — простое среднее марок со свежими отметками; марки без данных исключаются. Изменения за 3 часа показаны в процентных пунктах. Уровни: 70+ управляемо, 40–69,9 напряжённо, ниже 40 критично.</p>
+    <p>Доступность топлива и достаточность данных оцениваются отдельно. Минимум отмеченных АЗС — min(5, всего АЗС). Покрытие менее 30% или число отметок ниже минимума означает «Мало данных»: вывод относится только к отмеченным АЗС. При 30–49,9% и выполненном минимуме оценка предварительная; при покрытии от 50% и выполненном минимуме данных достаточно. Шкала показывает станции со свежими отметками и без них.</p>
     <p>Чип с процентом у адреса АЗС — уверенность gdebenz в актуальности текущего статуса: учитывает и свежесть, и согласованность отметок водителей; со временем без новых отметок уверенность затухает. Зелёный — высокая (≥70%), жёлтый — средняя (≥50%), красный — низкая (≥35%), серый — очень низкая. Важно: процент относится к показанному статусу, каким бы он ни был — высокая уверенность у статуса «нет топлива» значит, что топлива там, скорее всего, действительно нет.</p>
     <p>Источник — народный агрегатор ГдеБЕНЗ (gdebenz.ru): статусы ставят сами водители, сервис их не проверяет. Данные — оперативный ориентир, а не официальная сводка сетей; наличие топлива уточняйте на месте. Страница обновляется автоматически каждые 30 минут, история хранится за последние 7 суток.</p>
     <p class="mono" style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-top:10px">Сформировано: __GEN_AT__ · всего снимков: __SNAP_COUNT__ · v__VERSION__</p>
@@ -767,6 +785,15 @@ const compositeOf = s => {
   const vals = FO.map(f=>(s.fuels[f]||{}).index).filter(v=>v!=null && Number.isFinite(v));
   return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
 };
+const coverageOf = s => {
+  const marked=s.marked, total=s.total_stations;
+  const valid=Number.isInteger(marked)&&Number.isInteger(total)&&total>0&&marked>=0&&marked<=total;
+  if (!valid) return {valid:false,mode:'low',marked:0,total:0,minimumMarked:0,ratio:null,unknown:0};
+  const minimumMarked=Math.min(5,total), ratio=marked/total;
+  const mode=ratio<0.3||marked<minimumMarked||compositeOf(s)==null?'low':ratio<0.5?'preliminary':'sufficient';
+  return {valid:true,mode,marked,total,minimumMarked,ratio,unknown:total-marked};
+};
+const COVERAGE=coverageOf(last);
 const seriesOf = (key, arr) => (arr||H).map(s => key==='composite' ? compositeOf(s) : (s.fuels[key]||{}).index);
 const fmtNum = v => {
   const n = Math.abs(v)<0.05 ? 0 : Math.round(v*10)/10;
@@ -846,9 +873,43 @@ const situationExplanation = () => {
   if (critical.length) parts.push('Критично — '+joinRu(critical));
   return parts.length ? parts.join('. ') : 'По маркам пока нет свежих отметок';
 };
-const fuelAdvice = (d,delta) => {
+const lowSituationExplanation = coverage => {
+  if (!coverage.valid) return 'Нет корректных данных о покрытии АЗС';
+  const values=FO.map(f=>(last.fuels[f]||{}).index).filter(v=>v!=null);
+  let known;
+  if (!coverage.marked||!values.length) known='Свежих отметок по маркам нет';
+  else if (values.every(v=>v===100)&&!(last.status_counts||{}).no) known=`По свежим отметкам (${coverage.marked} АЗС) топливо есть`;
+  else known=`По свежим отметкам (${coverage.marked} АЗС): ${situationExplanation()}`;
+  return known+(coverage.unknown?`. По остальным ${coverage.unknown} АЗС данных нет`:'');
+};
+const renderCoverage = coverage => {
+  const labels={low:'Мало данных',preliminary:'Предварительная оценка',sufficient:'Достаточно данных'};
+  const mode=document.getElementById('coverage-mode');
+  mode.className='coverage-mode '+coverage.mode;
+  mode.textContent=labels[coverage.mode];
+  const track=document.getElementById('coverage-track');
+  if (!coverage.valid){
+    document.getElementById('coverage-label').textContent='Свежие данные · покрытие неизвестно';
+    document.getElementById('coverage-counts').textContent='Нет корректных данных об общем числе АЗС';
+    track.style.setProperty('--segments',1);
+    track.innerHTML='<i></i>';
+    track.setAttribute('aria-label','Нет корректных данных о покрытии АЗС');
+    return;
+  }
+  const segments=coverage.total<=60?coverage.total:60;
+  const markedSegments=coverage.total<=60?coverage.marked:coverage.marked?Math.max(1,Math.round(coverage.ratio*segments)):0;
+  document.getElementById('coverage-label').textContent=`Свежие данные · ${Math.round(coverage.ratio*100)}% АЗС`;
+  document.getElementById('coverage-counts').textContent=`${coverage.marked} с отметками · ${coverage.unknown} без данных`;
+  track.style.setProperty('--segments',segments);
+  track.innerHTML=Array.from({length:segments},(_,i)=>`<i${i<markedSegments?' class="marked"':''}></i>`).join('');
+  track.setAttribute('aria-label',`${coverage.marked} АЗС с отметками из ${coverage.total}; ${coverage.unknown} без свежих данных`);
+};
+const fuelAdvice = (d,delta,coverage=COVERAGE) => {
   const v=d.index;
-  if (v==null) return {text:'Недостаточно данных',cls:'none',note:'Свежих отметок по этой марке нет'};
+  if (v==null){
+    const sample=coverage.mode==='preliminary'?` Общая выборка: ${coverage.marked} из ${coverage.total} АЗС.`:'';
+    return {text:'Недостаточно данных',cls:'none',note:'Свежих отметок по этой марке нет.'+sample};
+  }
   let text, note;
   if (v>=70) text=delta!=null&&delta < -5 ? 'Лучше заправиться' : 'Можно не торопиться';
   else if (v>=60) text='Лучше заправиться';
@@ -860,28 +921,39 @@ const fuelAdvice = (d,delta) => {
   else if (d.base>0 && d.base<=2 && d.avail<d.base) note='Отметок мало, топливо есть не везде';
   else if (v<60) note='Топливо есть не на всех отмеченных АЗС';
   else note='Не самая устойчивая доступность';
-  return {text,cls:delta!=null&&delta < -5&&v>=60?'warn':clsOf(v),note};
+  let cls=delta!=null&&delta < -5&&v>=60?'warn':clsOf(v);
+  if (coverage.mode==='low'){
+    if (v>=40){ text='Проверьте перед поездкой'; cls='warn'; }
+    note+=coverage.valid?` Выборка маленькая: ${coverage.marked} из ${coverage.total} АЗС.`:' Нет корректных данных о покрытии АЗС.';
+  } else if (coverage.mode==='preliminary') note+=` Оценка по ${coverage.marked} из ${coverage.total} АЗС.`;
+  return {text,cls,note};
 };
 (() => {
-  const v=compositeOf(last), marked=last.marked||0, total=last.total_stations||0;
-  const hasData=v!=null && marked>0, c=hasData?clsOf(v):'none', delta=delta3h('composite');
+  const v=compositeOf(last), coverage=COVERAGE, {marked,total}=coverage;
+  const hasIndex=v!=null&&coverage.valid&&marked>0, low=coverage.mode==='low', preliminary=coverage.mode==='preliminary';
+  const c=low?'warn':hasIndex?clsOf(v):'none', delta=hasIndex?delta3h('composite'):null;
   const card=document.getElementById('compcard');
-  card.className=`mcell mcell-main${hasData?' lvl-'+c:''}`;
+  card.className=`mcell mcell-main${low?' lvl-low':hasIndex?' lvl-'+c:''}`;
   const status=document.getElementById('situation-status');
   status.className='situation-status '+c;
-  status.textContent=!hasData?'Данных пока мало':v>=70?'В целом управляемо':v>=40?'Ситуация напряжённая':'Ситуация критичная';
+  status.textContent=low?'Данных пока мало':v>=70?(preliminary?'Предварительно ситуация управляемая':'В целом управляемо'):v>=40?(preliminary?'Предварительно ситуация напряжённая':'Ситуация напряжённая'):(preliminary?'Предварительно ситуация критичная':'Ситуация критичная');
   const num=document.getElementById('compnum');
   num.className='situation-index '+c;
-  num.innerHTML=(hasData?fmtIndex(v):'—')+'<small>/100</small>';
+  num.innerHTML=(hasIndex?fmtIndex(v):'—')+'<small>/100</small>';
+  const scope=document.getElementById('situation-scope');
+  scope.textContent=low
+    ? hasIndex?`Индекс относится только к выборке ${marked} из ${total} АЗС, а не ко всему городу`:'Недостаточно свежих отметок для оценки ситуации по городу'
+    : `${preliminary?'Предварительная оценка':'Оценка'} основана на ${marked} из ${total} АЗС`;
   document.getElementById('comp-delta').innerHTML=delta3hHTML(delta);
   const trend=document.getElementById('situation-trend');
   trend.innerHTML=delta!=null&&delta < -5
-    ? '<span class="situation-trend warn">Доступность снижается</span>'
-    : delta!=null&&delta > 5 ? '<span class="situation-trend ok">Доступность восстанавливается</span>' : '';
-  document.getElementById('situation-expl').textContent=situationExplanation();
+    ? `<span class="situation-trend warn">${low?'По отмеченным АЗС доступность снизилась':'Доступность снижается'}</span>`
+    : delta!=null&&delta > 5 ? `<span class="situation-trend ok">${low?'По отмеченным АЗС доступность выросла':'Доступность восстанавливается'}</span>` : '';
+  renderCoverage(coverage);
+  document.getElementById('situation-expl').textContent=low?lowSituationExplanation(coverage):situationExplanation();
   const n=FO.filter(f=>(last.fuels[f]||{}).index!=null).length;
-  const coverage=total&&marked/total<0.5?'мало отметок, оценка ориентировочная':'оценка ориентировочная';
-  document.getElementById('situation-method').textContent=`Среднее по ${n} ${n===1?'марке':'маркам'} с отметками · ${coverage}: ${marked} из ${total||'—'} АЗС`;
+  const methodNote=low?'индекс описывает только отмеченные АЗС':preliminary?'предварительная оценка':'достаточно данных для общей оценки';
+  document.getElementById('situation-method').textContent=`Среднее по ${n} ${n===1?'марке':'маркам'} с отметками · ${methodNote}`;
   const sc=last.status_counts||{};
   document.getElementById('statusline').innerHTML =
     `<span class="ok">■&nbsp;есть&nbsp;${sc.yes||0}</span><br><span class="crit">■&nbsp;нет&nbsp;${sc.no||0}</span><br><span class="warn">■&nbsp;очередь&nbsp;${sc.queue||0}&nbsp;·&nbsp;мало&nbsp;${sc.low||0}&nbsp;·&nbsp;лимит&nbsp;${sc.limit||0}</span>`;
