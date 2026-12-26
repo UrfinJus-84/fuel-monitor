@@ -1,27 +1,5 @@
 [
  {
-  "ts": "2026-12-19T18:34:12+07:00",
-  "station_index": 95.8,
-  "composite_fuel_index": 84.9,
-  "fuels": {
-   "92": {
-    "index": 95.8
-   },
-   "95": {
-    "index": 93.8
-   },
-   "98": {
-    "index": 25.0
-   },
-   "100": {
-    "index": 50.0
-   },
-   "ДТ": {
-    "index": 93.8
-   }
-  }
- },
- {
   "ts": "2026-12-19T19:03:53+07:00",
   "station_index": 95.8,
   "composite_fuel_index": 84.4,
@@ -7393,10 +7371,32 @@
  },
  {
   "ts": "2026-12-26T17:35:03+07:00",
+  "station_index": 97.1,
+  "composite_fuel_index": 63.4,
+  "fuels": {
+   "92": {
+    "index": 96.9
+   },
+   "95": {
+    "index": 56.2
+   },
+   "98": {
+    "index": 0.0
+   },
+   "100": {
+    "index": 25.0
+   },
+   "ДТ": {
+    "index": 50.0
+   }
+  }
+ },
+ {
+  "ts": "2026-12-26T18:04:58+07:00",
   "total_stations": 49,
   "marked": 17,
-  "marks24": 25,
-  "last_any": "2026-12-26 10:11:17",
+  "marks24": 23,
+  "last_any": "2026-12-26 10:41:31",
   "status_counts": {
    "yes": 16,
    "no": 0,
@@ -7612,11 +7612,11 @@
   }
  },
  {
-  "ts": "2026-12-26T18:04:58+07:00",
+  "ts": "2026-12-26T18:34:46+07:00",
   "total_stations": 49,
   "marked": 17,
   "marks24": 23,
-  "last_any": "2026-12-26 10:41:31",
+  "last_any": "2026-12-26 11:12:02",
   "status_counts": {
    "yes": 16,
    "no": 0,
@@ -7625,7 +7625,7 @@
    "limit": 0
   },
   "station_index": 97.1,
-  "composite_fuel_index": 63.4,
+  "composite_fuel_index": 61.0,
   "fuels": {
    "92": {
     "base": 16,
@@ -7637,10 +7637,10 @@
    },
    "95": {
     "base": 8,
-    "avail": 4,
+    "avail": 3,
     "queue": 1,
-    "empty": 3,
-    "index": 56.2,
+    "empty": 4,
+    "index": 43.8,
     "city_total": 13
    },
    "98": {
@@ -7673,7 +7673,7 @@
     "total": 5,
     "marked": 2,
     "avail": 2,
-    "index": 60.0,
+    "index": 66.7,
     "fuels": {
      "92": {
       "avail": 2,
@@ -7681,9 +7681,9 @@
       "index": 100.0
      },
      "95": {
-      "avail": 0,
-      "base": 1,
-      "index": 0.0
+      "avail": 1,
+      "base": 2,
+      "index": 50.0
      },
      "ДТ": {
       "avail": 1,
@@ -7696,7 +7696,7 @@
     "total": 7,
     "marked": 6,
     "avail": 6,
-    "index": 57.9,
+    "index": 50.0,
     "fuels": {
      "92": {
       "avail": 5,
@@ -7704,9 +7704,9 @@
       "index": 100.0
      },
      "95": {
-      "avail": 4,
-      "base": 5,
-      "index": 80.0
+      "avail": 2,
+      "base": 4,
+      "index": 50.0
      },
      "98": {
       "avail": 0,
@@ -8043,6 +8043,7 @@
     "status": "yes",
     "fuels": [
      "92",
+     "95",
      "ДТ"
     ],
     "catalog": [],
@@ -8356,6 +8357,7 @@
     ],
     "status": "queue",
     "fuels": [
+     "92",
      "95",
      "ДТ"
     ],
@@ -8440,8 +8442,7 @@
     ],
     "status": "yes",
     "fuels": [
-     "92",
-     "95"
+     "92"
     ],
     "catalog": [],
     "prices": {
@@ -8845,12 +8846,6 @@
       "2026-10-30"
      ]
     },
-    "comments": [
-     {
-      "d": "Артем Ш.: только летняя солярка",
-      "t": "25.12 18:30"
-     }
-    ],
     "conf": {
      "cb": 0.35,
      "n": 1,
@@ -9196,8 +9191,7 @@
     ],
     "status": "yes",
     "fuels": [
-     "92",
-     "95"
+     "92"
     ],
     "catalog": [
      "92",
