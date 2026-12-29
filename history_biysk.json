@@ -7349,27 +7349,49 @@
  },
  {
   "ts": "2026-12-29T09:04:32+07:00",
+  "station_index": 100.0,
+  "composite_fuel_index": 52.2,
+  "fuels": {
+   "92": {
+    "index": 100.0
+   },
+   "95": {
+    "index": 50.0
+   },
+   "98": {
+    "index": 0.0
+   },
+   "100": {
+    "index": 0.0
+   },
+   "ДТ": {
+    "index": 20.0
+   }
+  }
+ },
+ {
+  "ts": "2026-12-29T09:36:42+07:00",
   "total_stations": 49,
-  "marked": 8,
-  "marks24": 13,
-  "last_any": "2026-12-29 01:39:16",
+  "marked": 7,
+  "marks24": 12,
+  "last_any": "2026-12-29 02:10:17",
   "status_counts": {
-   "yes": 8,
+   "yes": 7,
    "no": 0,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
   "station_index": 100.0,
-  "composite_fuel_index": 52.2,
+  "composite_fuel_index": 50.0,
   "fuels": {
    "92": {
-    "base": 8,
-    "avail": 8,
+    "base": 7,
+    "avail": 7,
     "queue": 0,
     "empty": 0,
     "index": 100.0,
-    "city_total": 13
+    "city_total": 12
    },
    "95": {
     "base": 6,
@@ -7486,13 +7508,13 @@
    },
    "ОПТИ": {
     "total": 10,
-    "marked": 2,
-    "avail": 2,
+    "marked": 1,
+    "avail": 1,
     "index": 100.0,
     "fuels": {
      "92": {
-      "avail": 2,
-      "base": 2,
+      "avail": 1,
+      "base": 1,
       "index": 100.0
      }
     }
@@ -7537,42 +7559,42 @@
   }
  },
  {
-  "ts": "2026-12-29T09:36:42+07:00",
+  "ts": "2026-12-29T10:03:58+07:00",
   "total_stations": 49,
-  "marked": 7,
-  "marks24": 12,
-  "last_any": "2026-12-29 02:10:17",
+  "marked": 6,
+  "marks24": 11,
+  "last_any": "2026-12-29 02:27:58",
   "status_counts": {
-   "yes": 7,
+   "yes": 6,
    "no": 0,
    "queue": 0,
    "low": 0,
    "limit": 0
   },
   "station_index": 100.0,
-  "composite_fuel_index": 50.0,
+  "composite_fuel_index": 55.6,
   "fuels": {
    "92": {
-    "base": 7,
-    "avail": 7,
+    "base": 6,
+    "avail": 6,
     "queue": 0,
     "empty": 0,
     "index": 100.0,
     "city_total": 12
    },
    "95": {
-    "base": 6,
+    "base": 5,
     "avail": 3,
     "queue": 0,
-    "empty": 3,
-    "index": 50.0,
+    "empty": 2,
+    "index": 60.0,
     "city_total": 13
    },
    "98": {
-    "base": 3,
+    "base": 2,
     "avail": 0,
     "queue": 0,
-    "empty": 3,
+    "empty": 2,
     "index": 0.0,
     "city_total": 5
    },
@@ -7585,11 +7607,11 @@
     "city_total": 2
    },
    "ДТ": {
-    "base": 5,
+    "base": 4,
     "avail": 1,
     "queue": 0,
-    "empty": 4,
-    "index": 20.0,
+    "empty": 3,
+    "index": 25.0,
     "city_total": 14
    }
   },
@@ -7619,28 +7641,28 @@
    },
    "Лукойл": {
     "total": 7,
-    "marked": 4,
-    "avail": 4,
-    "index": 42.9,
+    "marked": 3,
+    "avail": 3,
+    "index": 50.0,
     "fuels": {
      "92": {
-      "avail": 4,
-      "base": 4,
+      "avail": 3,
+      "base": 3,
       "index": 100.0
      },
      "95": {
       "avail": 2,
-      "base": 4,
-      "index": 50.0
+      "base": 3,
+      "index": 66.7
      },
      "98": {
       "avail": 0,
-      "base": 3,
+      "base": 2,
       "index": 0.0
      },
      "ДТ": {
       "avail": 0,
-      "base": 3,
+      "base": 2,
       "index": 0.0
      }
     }
@@ -8049,6 +8071,11 @@
       98.9,
       "2026-12-13"
      ]
+    },
+    "conf": {
+     "cb": 0.35,
+     "n": 1,
+     "u": "2026-12-29T02:05:02Z"
     }
    },
    {
@@ -8254,12 +8281,12 @@
     "conflict": true,
     "fconf": {
      "s": "queue",
-     "m": 22
+     "m": 102
     },
     "conf": {
-     "cb": 0.547,
+     "cb": 0.6,
      "n": 3,
-     "u": "2026-12-29T01:26:41Z",
+     "u": "2026-12-29T02:27:58Z",
      "s": "2026-12-28T23:03:13Z"
     }
    },
@@ -8320,11 +8347,6 @@
       82.9,
       "2026-12-16"
      ]
-    },
-    "conf": {
-     "cb": 0.35,
-     "n": 1,
-     "u": "2026-12-28T21:19:25Z"
     }
    },
    {
@@ -8804,8 +8826,7 @@
     "conf": {
      "cb": 0.35,
      "n": 1,
-     "u": "2026-12-28T21:10:14Z",
-     "s": "2026-12-28T13:22:51Z"
+     "u": "2026-12-29T02:04:11Z"
     }
    },
    {
@@ -9011,10 +9032,8 @@
      52.57651,
      85.29746
     ],
-    "status": "yes",
-    "fuels": [
-     "92"
-    ],
+    "status": "",
+    "fuels": [],
     "catalog": [
      "92",
      "95",
